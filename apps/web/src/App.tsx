@@ -41,11 +41,84 @@ const EMPTY_COUNTS: FolderCounts = {
   trashCount: 0
 };
 
+const CONFIG_CACHE_KEY = 'starrymail.configCache';
+const USER_CACHE_KEY = 'starrymail.userCache';
+
+const DEFAULT_CONFIG: SystemConfigPublic = {
+  siteName: 'StarryMail',
+  allowRegister: true,
+  requireInviteCode: false,
+  allowMintAlias: true,
+  minEmailPrefix: 1,
+  reservedPrefixes: [],
+  globalBanSenders: [],
+  receiveEnabled: true,
+  sendEnabled: true,
+  otpAutoExtract: true,
+  autoTranslate: true,
+  defaultTheme: 'light',
+  noticeEnabled: false,
+  noticeSpeed: 18,
+  noticeTitle: '',
+  noticeContent: '',
+  domains: [],
+  hasBrevoApiKey: false,
+  brevoKeysMasked: [],
+  brevoKeyCount: 0,
+  webhookPath: '/api/webhooks/brevo',
+  trashRetentionDays: 30,
+  allowCatchAll: true,
+  internalDirectSend: true,
+  registerVerify: 'close',
+  loginVerify: 'close',
+  addVerify: 'close',
+  registerVerifyCount: 3,
+  loginVerifyCount: 3,
+  addVerifyCount: 3,
+  turnstileSiteKey: '',
+  hasTurnstileSecret: false,
+  tgBotEnabled: false,
+  tgChatId: '',
+  hasTgBotToken: false,
+  forwardEnabled: false,
+  forwardEmails: [],
+  forwardRuleMode: 'all',
+  forwardRuleEmails: [],
+  customWebhookEnabled: false,
+  customWebhookUrl: '',
+  hasCustomWebhookSecret: false,
+  hasR2Storage: false
+};
+
+function readCachedJson<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedJson(key: string, value: unknown): void {
+  try {
+    if (value === null || value === undefined) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export function App() {
   const { t } = useI18n();
-  const [config, setConfig] = useState<SystemConfigPublic | null>(null);
-  const [user, setUser] = useState<UserSummary | null>(null);
-  const [booting, setBooting] = useState(true);
+  const [config, setConfig] = useState<SystemConfigPublic>(
+    () => readCachedJson<SystemConfigPublic>(CONFIG_CACHE_KEY) || DEFAULT_CONFIG
+  );
+  const [user, setUser] = useState<UserSummary | null>(() =>
+    getSavedToken() ? readCachedJson<UserSummary>(USER_CACHE_KEY) : null
+  );
   const [isDark, setIsDark] = useState(() => localStorage.getItem('relaymail.theme') === 'dark');
   const [userAutoTranslate, setUserAutoTranslate] = useState<'inherit' | 'on' | 'off'>(() => {
     const saved = localStorage.getItem('relaymail.autoTranslate');
@@ -119,6 +192,7 @@ export function App() {
         const boot = await api.bootstrap();
         if (!mounted) return;
         setConfig(boot.config);
+        writeCachedJson(CONFIG_CACHE_KEY, boot.config);
         if (!localStorage.getItem('relaymail.theme')) {
           const nextDark = boot.config.defaultTheme === 'dark';
           setIsDark(nextDark);
@@ -129,15 +203,18 @@ export function App() {
         if (token) {
           try {
             const profile = await api.getProfile();
-            if (mounted) setUser(profile.user);
+            if (mounted) {
+              setUser(profile.user);
+              writeCachedJson(USER_CACHE_KEY, profile.user);
+            }
           } catch {
             setSavedToken('');
+            writeCachedJson(USER_CACHE_KEY, null);
+            if (mounted) setUser(null);
           }
         }
       } catch {
         notify(t('serviceConnectFailed'), true);
-      } finally {
-        if (mounted) setBooting(false);
       }
     })();
     return () => {
@@ -149,6 +226,7 @@ export function App() {
     try {
       const boot = await api.bootstrap();
       setConfig(boot.config);
+      writeCachedJson(CONFIG_CACHE_KEY, boot.config);
     } catch {
       // ignore background config refresh errors
     }
@@ -564,14 +642,6 @@ export function App() {
     notify(t('savedDraftNotify'));
   }
 
-  if (booting || !config) {
-    return (
-      <div className="relative h-full w-full overflow-hidden">
-        <OpticalBackdrop isDark={isDark} />
-      </div>
-    );
-  }
-
   if (!user) {
     return (
       <AuthView
@@ -579,7 +649,10 @@ export function App() {
         isDark={isDark}
         onToggleTheme={toggleTheme}
         onRefreshConfig={refreshBootstrap}
-        onAuthenticated={(authenticatedUser) => setUser(authenticatedUser)}
+        onAuthenticated={(authenticatedUser) => {
+          setUser(authenticatedUser);
+          writeCachedJson(USER_CACHE_KEY, authenticatedUser);
+        }}
       />
     );
   }
@@ -842,8 +915,14 @@ export function App() {
               onSelectSection={handleSelectSection}
               onOpenMobilePod={() => setMobileDrawer('nav')}
               onToggleTheme={toggleTheme}
-              onConfigUpdated={(nextCfg) => setConfig(nextCfg)}
-              onUserUpdated={(nextUser) => setUser(nextUser)}
+              onConfigUpdated={(nextCfg) => {
+                setConfig(nextCfg);
+                writeCachedJson(CONFIG_CACHE_KEY, nextCfg);
+              }}
+              onUserUpdated={(nextUser) => {
+                setUser(nextUser);
+                writeCachedJson(USER_CACHE_KEY, nextUser);
+              }}
               onNotify={(msg, isErr) => notify(msg, isErr)}
               onCopyText={(val, label) => void handleCopy(val, label)}
               onInboundSimulated={() => {
@@ -890,6 +969,7 @@ export function App() {
               }
               onLogout={() => {
                 setSavedToken('');
+                writeCachedJson(USER_CACHE_KEY, null);
                 setUser(null);
                 setSection('mail');
                 setFolder(localStorage.getItem('relaymail.startFolder') === 'otp' ? 'otp' : 'unified');
