@@ -270,7 +270,7 @@ export function App() {
           void loadDirectory();
         }
       }
-    }, 1000);
+    }, 5000);
 
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
@@ -566,8 +566,8 @@ export function App() {
 
   if (booting || !config) {
     return (
-      <div className="flex h-full w-full items-center justify-center text-xs font-medium text-[var(--ink-muted)]">
-        {t('loadingWorkspace')}
+      <div className="relative h-full w-full overflow-hidden">
+        <OpticalBackdrop isDark={isDark} />
       </div>
     );
   }
