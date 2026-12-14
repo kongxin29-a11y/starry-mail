@@ -270,7 +270,7 @@ export function App() {
           void loadDirectory();
         }
       }
-    }, 8000);
+    }, 5000);
 
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
