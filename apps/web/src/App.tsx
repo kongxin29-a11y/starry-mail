@@ -172,8 +172,8 @@ export function App() {
     }
   }, [user]);
 
-  const loadEmails = useCallback(async () => {
-    setFeedLoading(true);
+  const loadEmails = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setFeedLoading(true);
     try {
       const res = await api.getEmails({
         folder,
@@ -190,9 +190,11 @@ export function App() {
       setEmailsTotal(res.total);
       setCounts(res.counts);
     } catch (err: any) {
-      notify(err?.message || t('loadEmailsFailed'), true);
+      if (!opts?.silent) {
+        notify(err?.message || t('loadEmailsFailed'), true);
+      }
     } finally {
-      setFeedLoading(false);
+      if (!opts?.silent) setFeedLoading(false);
     }
   }, [
     folder,
@@ -221,13 +223,17 @@ export function App() {
   useEffect(() => {
     if (!user) return;
     const token = getSavedToken();
-    return connectRealtime(token, (event) => {
+    const syncSilent = () => {
+      void loadAliases();
+      void loadEmails({ silent: true });
+      if (user.role === 'admin' && folder === 'all') {
+        void loadDirectory();
+      }
+    };
+
+    const disconnect = connectRealtime(token, (event) => {
       if (event.type === 'email:new') {
-        void loadAliases();
-        void loadEmails();
-        if (user.role === 'admin' && folder === 'all') {
-          void loadDirectory();
-        }
+        syncSilent();
         const eventUserId = typeof event.payload.userId === 'number' ? event.payload.userId : null;
         const isOwnEvent = eventUserId === null || eventUserId === user.id;
         if (!isOwnEvent) return;
@@ -248,12 +254,40 @@ export function App() {
           });
         }
       } else if (event.type === 'email:status') {
-        void loadEmails();
+        void loadEmails({ silent: true });
+        if (user.role === 'admin' && folder === 'all') {
+          void loadDirectory();
+        }
+      } else if (event.type === 'reconnected') {
+        syncSilent();
+      }
+    });
+
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadEmails({ silent: true });
         if (user.role === 'admin' && folder === 'all') {
           void loadDirectory();
         }
       }
-    });
+    }, 8000);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncSilent();
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    window.addEventListener('online', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      disconnect();
+      window.clearInterval(pollTimer);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      window.removeEventListener('online', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
   }, [user, folder, loadAliases, loadEmails, loadDirectory, notify, t]);
 
   useEffect(() => {

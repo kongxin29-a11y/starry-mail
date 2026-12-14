@@ -498,33 +498,99 @@ export function connectRealtime(
   let active = true;
   let socket: WebSocket | null = null;
   let retryTimer: number | null = null;
+  let pingTimer: number | null = null;
+  let hasOpenedOnce = false;
+  let retryDelay = 1500;
+
+  const clearTimers = () => {
+    if (retryTimer !== null) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    if (pingTimer !== null) {
+      window.clearInterval(pingTimer);
+      pingTimer = null;
+    }
+  };
+
+  const scheduleReconnect = () => {
+    if (!active || retryTimer !== null) return;
+    const delay = retryDelay;
+    retryDelay = Math.min(8000, Math.round(retryDelay * 1.5));
+    retryTimer = window.setTimeout(() => {
+      retryTimer = null;
+      openSocket();
+    }, delay);
+  };
 
   const openSocket = () => {
     if (!active) return;
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${proto}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
-    socket = new WebSocket(wsUrl);
+    const ws = new WebSocket(wsUrl);
+    socket = ws;
 
-    socket.onmessage = (evt) => {
+    ws.onopen = () => {
+      if (!active || socket !== ws) return;
+      retryDelay = 1500;
+      if (pingTimer !== null) window.clearInterval(pingTimer);
+      pingTimer = window.setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send('ping');
+        }
+      }, 25000);
+      if (hasOpenedOnce) {
+        onEvent({ type: 'reconnected', payload: {} });
+      }
+      hasOpenedOnce = true;
+    };
+
+    ws.onmessage = (evt) => {
+      const raw = String(evt.data || '');
+      if (!raw || raw === 'pong') return;
       try {
-        const parsed = JSON.parse(String(evt.data || '{}')) as { type: string; payload: Record<string, unknown> };
+        const parsed = JSON.parse(raw) as { type: string; payload: Record<string, unknown> };
         if (parsed?.type) onEvent(parsed);
       } catch {
         // Ignore invalid realtime message
       }
     };
 
-    socket.onclose = () => {
-      if (!active) return;
-      retryTimer = window.setTimeout(openSocket, 4000);
+    ws.onerror = () => {
+      ws.close();
+    };
+
+    ws.onclose = () => {
+      if (pingTimer !== null) {
+        window.clearInterval(pingTimer);
+        pingTimer = null;
+      }
+      if (socket === ws) socket = null;
+      scheduleReconnect();
     };
   };
 
+  const handleOnline = () => {
+    retryDelay = 1500;
+    if (!socket || socket.readyState === WebSocket.CLOSED) {
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      openSocket();
+    }
+  };
+
+  window.addEventListener('online', handleOnline);
   openSocket();
 
   return () => {
     active = false;
-    if (retryTimer !== null) window.clearTimeout(retryTimer);
+    window.removeEventListener('online', handleOnline);
+    clearTimers();
     socket?.close();
   };
 }
