@@ -347,7 +347,7 @@ export function App() {
           void loadDirectory();
         }
       }
-    }, 5000);
+    }, 2000);
 
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
