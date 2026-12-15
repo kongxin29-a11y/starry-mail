@@ -14,7 +14,6 @@ import { copyText } from './lib/format.ts';
 import { useI18n } from './lib/i18n.tsx';
 import { AuthView } from './components/AuthView.tsx';
 import { OpticalBackdrop } from './components/OpticalBackdrop.tsx';
-import { GlassTooltipLayer } from './components/GlassTooltipLayer.tsx';
 import { NavigationPod } from './components/NavigationPod.tsx';
 import { IdentityShelfPod } from './components/IdentityShelfPod.tsx';
 import { AdminMailDirectoryPod } from './components/AdminMailDirectoryPod.tsx';
@@ -761,7 +760,6 @@ export function App() {
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden">
-      <GlassTooltipLayer />
       <OpticalBackdrop isDark={isDark} />
       {config.noticeEnabled && noticeTickerText && (
         <div
