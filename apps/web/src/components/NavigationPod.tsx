@@ -250,7 +250,7 @@ export function NavigationPod({
         {profileMenuOpen && (
           <>
             <div className="fixed inset-0 z-30" onClick={() => setProfileMenuOpen(false)} />
-            <div className="liquid-sheet absolute bottom-full left-2 right-2 z-40 mb-2 rounded-2xl bg-[var(--glass-strong)] p-4 shadow-2xl backdrop-blur-2xl space-y-3">
+            <div className="liquid-sheet absolute bottom-full left-2 right-2 z-40 mb-2 rounded-2xl p-4 shadow-2xl space-y-3">
               <div className="flex flex-col items-center text-center space-y-1.5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ink)] text-sm font-bold text-[var(--canvas)]">
                   {getInitial(user.name || user.email)}
