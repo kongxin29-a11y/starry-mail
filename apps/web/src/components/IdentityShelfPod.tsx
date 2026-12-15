@@ -12,6 +12,7 @@ import {
   Tag,
   Trash2,
   X,
+  Loader2,
   Zap
 } from 'lucide-react';
 import type { AliasItem, MailboxFolder } from '@relay-mail/shared';
@@ -301,9 +302,9 @@ export function IdentityShelfPod({
             disabled={minting}
             onClick={handleRandomMint}
             aria-label={t('quickRandomMintTitle')}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-[0_6px_16px_-4px_rgba(0,122,255,0.45)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-[0_6px_16px_-4px_rgba(0,122,255,0.45)] transition-all duration-100 hover:brightness-110 active:scale-90 disabled:opacity-60 cursor-pointer"
           >
-            <Zap className="h-4 w-4" />
+            {minting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
           </button>
         </form>
         )}
