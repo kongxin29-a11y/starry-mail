@@ -388,7 +388,7 @@ export function StagePod({
                   <button
                     type="button"
                     onClick={() => onToggleStar(item)}
-                    title={t('starAction')}
+                    aria-label={t('starAction')}
                     className={`rounded-full p-1 transition cursor-pointer ${
                       item.isStarred
                         ? 'text-amber-500'
@@ -401,7 +401,7 @@ export function StagePod({
                     <button
                       type="button"
                       onClick={() => onTrash([item.id])}
-                      title={t('moveToTrashTitle')}
+                      aria-label={t('moveToTrashTitle')}
                       className="rounded-full p-1 text-[var(--ink-muted)] opacity-75 lg:opacity-0 transition lg:group-hover:opacity-100 hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -454,7 +454,7 @@ export function StagePod({
             <button
               type="button"
               onClick={onOpenMobilePod}
-              title={t('navMenuTitle')}
+              aria-label={t('navMenuTitle')}
               className="liquid-pill flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink)] lg:hidden cursor-pointer"
             >
               <Menu className="h-4 w-4" />
@@ -463,7 +463,7 @@ export function StagePod({
             <button
               type="button"
               onClick={onOpenMobileShelf}
-              title={folder === 'all' ? t('openAuditDirectoryTitle') : t('aliasPoolTitle')}
+              aria-label={folder === 'all' ? t('openAuditDirectoryTitle') : t('aliasPoolTitle')}
               className="liquid-pill flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full text-[var(--accent)] lg:hidden cursor-pointer"
             >
               <Layers className="h-4 w-4" />
@@ -606,7 +606,7 @@ export function StagePod({
                 <button
                   type="button"
                   onClick={() => setMobileSearchOpen((v) => !v)}
-                  title={t('searchEmailTitle')}
+                  aria-label={t('searchEmailTitle')}
                   className={`liquid-pill flex h-8 w-8 items-center justify-center rounded-full sm:hidden cursor-pointer ${
                     mobileSearchOpen || searchQuery ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'
                   }`}
@@ -635,7 +635,7 @@ export function StagePod({
                     <button
                       type="button"
                       onClick={onOpenPalette}
-                      title={t('commandPaletteTitle')}
+                      aria-label={t('commandPaletteTitle')}
                       className="inline-flex items-center gap-0.5 rounded-md bg-[var(--glass-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-muted)] cursor-pointer"
                     >
                       <Command className="h-2.5 w-2.5" />
@@ -653,7 +653,7 @@ export function StagePod({
                 onRefresh();
                 setTimeout(() => setManualRefreshing(false), 650);
               }}
-              title={t('refresh')}
+              aria-label={t('refresh')}
               className={`liquid-pill flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full transition cursor-pointer ${
                 manualRefreshing || loading
                   ? 'border-[var(--accent-border)] text-[var(--accent)] bg-[var(--accent-soft)]'
@@ -667,7 +667,7 @@ export function StagePod({
               <button
                 type="button"
                 onClick={onOpenCompose}
-                title={t('writeEmail')}
+                aria-label={t('writeEmail')}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-[0_8px_20px_-4px_rgba(0,122,255,0.48)] transition hover:bg-[var(--accent-hover)] lg:hidden cursor-pointer"
               >
                 <PenLine className="h-3.5 w-3.5" />
@@ -712,7 +712,7 @@ export function StagePod({
                     onSelectOwnerFilter?.(null);
                     onSelectAllAliasFilter?.(null);
                   }}
-                  title={t('clearUserFilterBtn')}
+                  aria-label={t('clearUserFilterBtn')}
                   className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white cursor-pointer"
                 >
                   <User className="h-3 w-3" />

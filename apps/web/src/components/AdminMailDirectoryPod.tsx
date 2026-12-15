@@ -88,7 +88,7 @@ export function AdminMailDirectoryPod({
               className={`truncate text-[12px] ${
                 active ? 'font-semibold text-[var(--ink)]' : 'font-medium text-[var(--ink-secondary)]'
               }`}
-              title={al.address}
+              aria-label={al.address}
             >
               {al.address}
             </span>
@@ -132,7 +132,7 @@ export function AdminMailDirectoryPod({
           <button
             type="button"
             onClick={onCloseMobile}
-            title={t('close')}
+            aria-label={t('close')}
             className="liquid-pill flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-secondary)] lg:hidden cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
@@ -273,7 +273,7 @@ export function AdminMailDirectoryPod({
                         {u.role === 'admin' && <Shield className="h-2.5 w-2.5" />}
                         <span>{u.role === 'admin' ? t('adminRoleBadge') : t('memberRoleBadge')}</span>
                       </span>
-                      <span className="truncate text-[12.5px] font-semibold text-[var(--ink)]" title={u.email}>
+                      <span className="truncate text-[12.5px] font-semibold text-[var(--ink)]" aria-label={u.email}>
                         {u.email}
                       </span>
                     </div>

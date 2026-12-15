@@ -1194,12 +1194,12 @@ export function SettingsWorkspace({
                               <div key={d.date} className="flex flex-1 flex-col items-center gap-1.5">
                                 <div className="flex h-24 w-full items-end justify-center gap-1">
                                   <div
-                                    title={`收件 ${d.inbound}`}
+                                    aria-label={`收件 ${d.inbound}`}
                                     className="w-2.5 rounded-t bg-[var(--accent)] transition-all"
                                     style={{ height: `${Math.max(4, Math.round((d.inbound / maxDay) * 100))}%` }}
                                   />
                                   <div
-                                    title={`发件 ${d.outbound}`}
+                                    aria-label={`发件 ${d.outbound}`}
                                     className="w-2.5 rounded-t bg-[var(--emerald)] transition-all"
                                     style={{ height: `${Math.max(4, Math.round((d.outbound / maxDay) * 100))}%` }}
                                   />
@@ -1392,7 +1392,7 @@ export function SettingsWorkspace({
                       setUserSort(nextSort);
                       void loadAdminData(nextSort);
                     }}
-                    title={userSort === 'desc' ? t('sortDescTitle') : t('sortAscTitle')}
+                    aria-label={userSort === 'desc' ? t('sortDescTitle') : t('sortAscTitle')}
                     className="liquid-pill flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
                   >
                     <ArrowDownUp className="h-3.5 w-3.5" />
@@ -1611,7 +1611,7 @@ export function SettingsWorkspace({
                                   setSelectedUserIds((prev) => prev.filter((id) => id !== u.id));
                                   onNotify(t('deletedUserNotify', { email: u.email }));
                                 }}
-                                title={t('deleteUserTitle')}
+                                aria-label={t('deleteUserTitle')}
                                 className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] cursor-pointer"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1678,7 +1678,7 @@ export function SettingsWorkspace({
                       type="submit"
                       disabled={saving}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white cursor-pointer"
-                      title={t('addRoleTitle')}
+                      aria-label={t('addRoleTitle')}
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -2021,7 +2021,7 @@ export function SettingsWorkspace({
                         />
                         <button
                           type="button"
-                          title={t('genRandomCodeTitle')}
+                          aria-label={t('genRandomCodeTitle')}
                           onClick={() =>
                             setCustomInviteCode(`RM-${Math.random().toString(36).slice(2, 10).toUpperCase()}`)
                           }
@@ -2146,7 +2146,7 @@ export function SettingsWorkspace({
                           <button
                             type="button"
                             onClick={() => void handleOpenInviteHistory(inv)}
-                            title={t('historyBtn')}
+                            aria-label={t('historyBtn')}
                             className="liquid-pill flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
                           >
                             <History className="h-3.5 w-3.5" />
@@ -2154,7 +2154,7 @@ export function SettingsWorkspace({
                           <button
                             type="button"
                             onClick={() => onCopyText(inv.code, t('copySuccessCode', { code: inv.code }))}
-                            title={t('copy')}
+                            aria-label={t('copy')}
                             className="liquid-pill flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
                           >
                             <Copy className="h-3.5 w-3.5" />
@@ -2166,7 +2166,7 @@ export function SettingsWorkspace({
                               setInvites((prev) => prev.filter((x) => x.id !== inv.id));
                               onNotify(t('deleteSuccess'));
                             }}
-                            title={t('delete')}
+                            aria-label={t('delete')}
                             className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--danger-soft)] text-[var(--danger)] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />

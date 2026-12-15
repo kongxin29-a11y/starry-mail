@@ -263,7 +263,7 @@ export function IdentityShelfPod({
             <button
               type="button"
               onClick={onCloseMobile}
-              title={t('closeShelf')}
+              aria-label={t('closeShelf')}
               className="liquid-pill flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] lg:hidden cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
@@ -300,7 +300,7 @@ export function IdentityShelfPod({
             type="button"
             disabled={minting}
             onClick={handleRandomMint}
-            title={t('quickRandomMintTitle')}
+            aria-label={t('quickRandomMintTitle')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-[0_6px_16px_-4px_rgba(0,122,255,0.45)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
           >
             <Zap className="h-4 w-4" />
@@ -398,7 +398,7 @@ export function IdentityShelfPod({
                       className={`truncate text-[13px] ${
                         isSelected ? 'font-semibold text-[var(--ink)]' : 'font-medium text-[var(--ink)]'
                       } ${isMuted ? 'line-through opacity-55' : ''}`}
-                      title={alias.address}
+                      aria-label={alias.address}
                     >
                       {alias.address}
                     </div>
@@ -425,7 +425,6 @@ export function IdentityShelfPod({
                     <button
                       type="button"
                       onClick={() => onComposeFromAlias(alias)}
-                      title={t('composeWithAlias', { address: alias.address })}
                       aria-label={t('composeWithAlias', { address: alias.address })}
                       className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-chip)] text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white cursor-pointer"
                     >
@@ -442,7 +441,6 @@ export function IdentityShelfPod({
                       const rect = e.currentTarget.getBoundingClientRect();
                       openActionMenu(alias, rect.right, rect.top, rect.bottom);
                     }}
-                    title={t('moreAliasActions')}
                     aria-label={`${t('moreAliasActions')} ${alias.address}`}
                     className={`flex h-7 w-7 items-center justify-center rounded-full transition cursor-pointer ${
                       isMenuOpen

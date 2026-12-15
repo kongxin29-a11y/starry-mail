@@ -107,7 +107,7 @@ export function NavigationPod({
           <button
             type="button"
             onClick={onToggleTheme}
-            title={isDark ? t('switchThemeLight') : t('switchThemeDark')}
+            aria-label={isDark ? t('switchThemeLight') : t('switchThemeDark')}
             className="liquid-pill flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition hover:bg-[var(--glass-hover)] hover:text-[var(--ink)] cursor-pointer"
           >
             {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}

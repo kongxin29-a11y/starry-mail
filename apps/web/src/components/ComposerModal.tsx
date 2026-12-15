@@ -599,7 +599,7 @@ export function ComposerModal({
               <button
                 type="button"
                 onClick={() => setModeMenuOpen((v) => !v)}
-                title={t('selectDeliveryMode')}
+                aria-label={t('selectDeliveryMode')}
                 className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
               >
                 <ChevronDown className="h-4 w-4" />

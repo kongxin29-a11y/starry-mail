@@ -418,7 +418,7 @@ export function ReadingModalSheet({
             <button
               type="button"
               onClick={onClose}
-              title={t('closeSheetTitle')}
+              aria-label={t('closeSheetTitle')}
               className="liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--glass-hover)] cursor-pointer"
             >
               <X className="h-3.5 w-3.5 shrink-0" />
@@ -430,7 +430,7 @@ export function ReadingModalSheet({
                 type="button"
                 disabled={!hasPrev}
                 onClick={onPrev}
-                title={t('prevEmail')}
+                aria-label={t('prevEmail')}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--glass-hover)] disabled:opacity-30 cursor-pointer"
               >
                 <ChevronUp className="h-4 w-4" />
@@ -439,7 +439,7 @@ export function ReadingModalSheet({
                 type="button"
                 disabled={!hasNext}
                 onClick={onNext}
-                title={t('nextEmail')}
+                aria-label={t('nextEmail')}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--glass-hover)] disabled:opacity-30 cursor-pointer"
               >
                 <ChevronDown className="h-4 w-4" />
@@ -452,7 +452,7 @@ export function ReadingModalSheet({
                   <button
                     type="button"
                     onClick={() => onMarkSpam(email.id, !email.isSpam)}
-                    title={email.isSpam ? t('notSpamBtn') : t('markSpamBtn')}
+                    aria-label={email.isSpam ? t('notSpamBtn') : t('markSpamBtn')}
                     className={`liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium cursor-pointer ${
                       email.isSpam
                         ? 'text-[var(--emerald)]'
@@ -489,7 +489,7 @@ export function ReadingModalSheet({
                 <button
                   type="button"
                   onClick={() => onToggleStar(email)}
-                  title={t('starAction')}
+                  aria-label={t('starAction')}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--glass-hover)] cursor-pointer"
                 >
                   <Star className={`h-4 w-4 ${email.isStarred ? 'fill-amber-400 text-amber-500' : ''}`} />
@@ -498,7 +498,7 @@ export function ReadingModalSheet({
                   <button
                     type="button"
                     onClick={() => onOpenCompose('draft', email)}
-                    title={t('editDraftTitle')}
+                    aria-label={t('editDraftTitle')}
                     className="liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
                   >
                     <PenLine className="h-3.5 w-3.5 shrink-0" />
@@ -513,7 +513,7 @@ export function ReadingModalSheet({
                         setReplyCollapsed(false);
                         window.setTimeout(() => replyTextareaRef.current?.focus(), 20);
                       }}
-                      title={t('replyWindowTitle')}
+                      aria-label={t('replyWindowTitle')}
                       className="liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)] cursor-pointer"
                     >
                       <Reply className="h-3.5 w-3.5 shrink-0" />
@@ -522,7 +522,7 @@ export function ReadingModalSheet({
                     <button
                       type="button"
                       onClick={() => onOpenCompose('forward', email)}
-                      title={t('forwardTitle')}
+                      aria-label={t('forwardTitle')}
                       className="liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
                     >
                       <Forward className="h-3.5 w-3.5 shrink-0" />
@@ -534,7 +534,7 @@ export function ReadingModalSheet({
                   <button
                     type="button"
                     onClick={() => onMarkSpam(email.id, !email.isSpam)}
-                    title={email.isSpam ? t('notSpamBtn') : t('markSpamBtn')}
+                    aria-label={email.isSpam ? t('notSpamBtn') : t('markSpamBtn')}
                     className={`liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium cursor-pointer ${
                       email.isSpam
                         ? 'text-[var(--emerald)]'
@@ -549,7 +549,7 @@ export function ReadingModalSheet({
                   <button
                     type="button"
                     onClick={() => onTrash(email.id)}
-                    title={t('moveToTrashTitle')}
+                    aria-label={t('moveToTrashTitle')}
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -586,7 +586,7 @@ export function ReadingModalSheet({
                   type="button"
                   disabled={translating}
                   onClick={() => void handleManualTranslate(true)}
-                  title={t('retranslate')}
+                  aria-label={t('retranslate')}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] hover:text-[var(--accent)] cursor-pointer"
                 >
                   <RefreshCw className={`h-3 w-3 ${translating ? 'animate-spin' : ''}`} />
@@ -628,7 +628,7 @@ export function ReadingModalSheet({
             <button
               type="button"
               onClick={() => void api.downloadProtectedFile(`/api/emails/${email.id}/export`, `email-${email.id}.eml`)}
-              title={t('exportEmlBtn')}
+              aria-label={t('exportEmlBtn')}
               className="liquid-pill inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)] cursor-pointer"
             >
               <FileDown className="h-3.5 w-3.5 shrink-0" />
@@ -1330,7 +1330,7 @@ export function ReadingModalSheet({
                       <button
                         type="button"
                         onClick={() => setReplyModeMenuOpen((v) => !v)}
-                        title={t('selectDeliveryMode')}
+                        aria-label={t('selectDeliveryMode')}
                         className="flex h-11 w-9 shrink-0 items-center justify-center rounded-l-md rounded-r-2xl bg-[var(--accent)] text-white shadow-[0_6px_18px_-4px_rgba(0,122,255,0.45)] transition hover:bg-[var(--accent-hover)] cursor-pointer"
                       >
                         <ChevronDown className="h-4 w-4" />

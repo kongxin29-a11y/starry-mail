@@ -187,7 +187,7 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
         <button
           type="button"
           onClick={onToggleTheme}
-          title={isDark ? t('switchThemeLight') : t('switchThemeDark')}
+          aria-label={isDark ? t('switchThemeLight') : t('switchThemeDark')}
           className="liquid-pill flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink)] transition hover:bg-[var(--glass-hover)] cursor-pointer"
         >
           {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
