@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Globe, Lock, Mail, Moon, Sun, Ticket, User } from 'lucide-react';
+import { Eye, EyeOff, Globe, Lock, Mail, Moon, Sun, Ticket } from 'lucide-react';
 import type { SystemConfigPublic, UserSummary } from '@relay-mail/shared';
 import { api, setSavedToken } from '../lib/api.ts';
 import { GlassSelect } from './GlassSelect.tsx';
@@ -18,10 +18,12 @@ interface AuthViewProps {
 export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAuthenticated }: AuthViewProps) {
   const { lang, setLang, t } = useI18n();
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [localPart, setLocalPart] = useState('admin');
+  const [localPart, setLocalPart] = useState('');
   const [domain, setDomain] = useState(config.domains[0] || 'example.com');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const turnstileRef = useRef<HTMLDivElement | null>(null);
@@ -108,13 +110,17 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
         setSavedToken(res.token);
         onAuthenticated(res.user, res.token);
       } else {
+        if (password !== confirmPassword) {
+          setError('两次输入的密码不一致');
+          setLoading(false);
+          return;
+        }
         const prefix = cleanLocal.includes('@') ? cleanLocal.split('@')[0] : cleanLocal;
         const chosenDomain = cleanLocal.includes('@') ? cleanLocal.split('@')[1] : domain;
         const res = await api.register({
           localPart: prefix,
           domain: chosenDomain,
           password,
-          name: displayName.trim() || undefined,
           inviteCode: inviteCode.trim() || undefined,
           turnstileToken: turnstileToken || undefined
         });
@@ -221,7 +227,7 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">{t('emailAddress')}</label>
-            <div className="relative flex items-stretch rounded-lg border border-[var(--hairline)] bg-[var(--surface-input)] focus-within:border-[var(--accent)]">
+            <div className="relative flex items-stretch rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] transition focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20">
               <div className="flex items-center pl-3 text-[var(--ink-muted)]">
                 <Mail className="h-4 w-4" />
               </div>
@@ -229,7 +235,7 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
                 type="text"
                 value={localPart}
                 onChange={(e) => setLocalPart(e.target.value)}
-                placeholder="prefix"
+                placeholder={t('emailAddress')}
                 required
                 className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
               />
@@ -249,38 +255,53 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
             </div>
           </div>
 
-          {mode === 'register' && (
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">
-                {t('displayNameOptional')}
-              </label>
-              <div className="flex items-center rounded-lg border border-[var(--hairline)] bg-[var(--surface-input)] px-3 focus-within:border-[var(--accent)]">
-                <User className="h-4 w-4 text-[var(--ink-muted)]" />
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder={t('displayNamePlaceholder')}
-                  className="h-10 w-full bg-transparent pl-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
-                />
-              </div>
-            </div>
-          )}
-
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">{t('password')}</label>
-            <div className="flex items-center rounded-lg border border-[var(--hairline)] bg-[var(--surface-input)] px-3 focus-within:border-[var(--accent)]">
-              <Lock className="h-4 w-4 text-[var(--ink-muted)]" />
+            <div className="flex items-center rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3 transition focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20">
+              <Lock className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t('enterPassword')}
                 required
-                className="h-10 w-full bg-transparent pl-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+                className="h-10 w-full bg-transparent px-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? '隐藏密码' : '查看密码'}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition hover:bg-[var(--glass-hover)] hover:text-[var(--ink)] cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
+
+          {mode === 'register' && (
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">确认密码</label>
+              <div className="flex items-center rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3 transition focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20">
+                <Lock className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="请再次输入密码"
+                  required
+                  className="h-10 w-full bg-transparent px-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  aria-label={showConfirmPassword ? '隐藏密码' : '查看密码'}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition hover:bg-[var(--glass-hover)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          )}
 
           {mode === 'register' && config.requireInviteCode && (
             <div>
