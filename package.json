@@ -1,0 +1,13 @@
+{
+  "name": "relay-mail",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:worker": "pnpm --filter @relay-mail/worker dev",
+    "dev:web": "pnpm --filter @relay-mail/web dev",
+    "build": "pnpm --filter @relay-mail/web build",
+    "test": "pnpm --filter @relay-mail/worker test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

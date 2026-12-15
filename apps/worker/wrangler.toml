@@ -1,0 +1,39 @@
+name = "starry-mail"
+main = "src/index.ts"
+compatibility_date = "2025-06-04"
+keep_vars = true
+
+[observability]
+enabled = true
+
+[dev]
+ip = "0.0.0.0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "starry-mail-db"
+database_id = "your-d1-database-id"
+
+# [[r2_buckets]]
+# binding = "R2"
+# bucket_name = "relay-mail-attachments"
+
+[[durable_objects.bindings]]
+name = "REALTIME_HUB"
+class_name = "RelayRealtimeHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayRealtimeHub"]
+
+[assets]
+binding = "ASSETS"
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/ws"]
+
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+SITE_NAME = "StarryMail"

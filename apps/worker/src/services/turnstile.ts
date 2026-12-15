@@ -1,0 +1,183 @@
+import type { VerifyPolicyMode } from '@relay-mail/shared';
+import { HttpError } from '../env.ts';
+import { getSettingsMap } from './settings-repo.ts';
+
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+export type VerifyScene = 'reg' | 'login' | 'add';
+
+const SCENE_KEYS: Record<VerifyScene, { modeKey: string; countKey: string; dbType: VerifyScene }> = {
+  reg: { modeKey: 'register_verify', countKey: 'register_verify_count', dbType: 'reg' },
+  login: { modeKey: 'login_verify', countKey: 'login_verify_count', dbType: 'login' },
+  add: { modeKey: 'add_verify', countKey: 'add_verify_count', dbType: 'add' },
+};
+
+function parseMode(settings: Record<string, string>, modeKey: string): VerifyPolicyMode {
+  const raw = settings[modeKey];
+  if (raw === 'open' || raw === 'close' || raw === 'rule') return raw;
+  // Legacy fallback if turnstile_enabled=true was migrated before 3-mode rollout
+  if (settings.turnstile_enabled === 'true') return 'open';
+  return 'close';
+}
+
+function parseCountLimit(settings: Record<string, string>, countKey: string): number {
+  const parsed = Number.parseInt(settings[countKey] ?? '1', 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 1;
+}
+
+export function extractClientIp(headers: Headers): string {
+  const cfIp = headers.get('cf-connecting-ip')?.trim();
+  if (cfIp) return cfIp;
+  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  if (forwarded) return forwarded;
+  const realIp = headers.get('x-real-ip')?.trim();
+  return realIp || '127.0.0.1';
+}
+
+export async function getVerifyRecordCount(db: D1Database, ip: string, type: VerifyScene): Promise<number> {
+  const row = await db
+    .prepare(`SELECT count FROM verify_records WHERE ip = ? AND type = ? LIMIT 1`)
+    .bind(ip, type)
+    .first<{ count: number }>();
+  return Number(row?.count ?? 0);
+}
+
+export async function isSceneVerifyOpen(
+  db: D1Database,
+  settings: Record<string, string>,
+  scene: VerifyScene,
+  ip: string
+): Promise<boolean> {
+  const { modeKey, countKey, dbType } = SCENE_KEYS[scene];
+  const mode = parseMode(settings, modeKey);
+  if (mode === 'open') return true;
+  if (mode === 'close') return false;
+  const limit = parseCountLimit(settings, countKey);
+  if (limit <= 0) return true;
+  const currentCount = await getVerifyRecordCount(db, ip, dbType);
+  return currentCount >= limit;
+}
+
+async function verifyTurnstileToken(
+  secret: string,
+  token: string | undefined,
+  remoteIp: string | undefined,
+  fetcher: typeof fetch
+): Promise<void> {
+  if (!secret) {
+    throw new HttpError(400, 'TURNSTILE_MISCONFIGURED', 'Turnstile 已启用但未配置 Secret Key');
+  }
+  if (!token) {
+    throw new HttpError(400, 'TURNSTILE_REQUIRED', '请完成 Turnstile 人机验证');
+  }
+
+  const body = new URLSearchParams({
+    secret,
+    response: token,
+  });
+  if (remoteIp) {
+    body.set('remoteip', remoteIp);
+  }
+
+  const res = await fetcher(TURNSTILE_VERIFY_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  if (!res.ok) {
+    throw new HttpError(502, 'TURNSTILE_UPSTREAM_ERROR', 'Turnstile 校验请求失败');
+  }
+  const data = (await res.json()) as { success?: boolean };
+  if (!data.success) {
+    throw new HttpError(400, 'TURNSTILE_FAILED', 'Turnstile 验证未通过，请重试');
+  }
+}
+
+/**
+ * Enforces the configured Turnstile policy ('open' | 'close' | 'rule') for reg/login/add.
+ * For 'login' in 'rule' mode, increments verify_records up to limit before requiring Turnstile.
+ */
+export async function enforceTurnstilePolicy(
+  db: D1Database,
+  scene: VerifyScene,
+  token: string | undefined,
+  remoteIp: string | undefined,
+  fetcher: typeof fetch = fetch
+): Promise<void> {
+  const settings = await getSettingsMap(db);
+  const { modeKey, countKey, dbType } = SCENE_KEYS[scene];
+  const mode = parseMode(settings, modeKey);
+  if (mode === 'close') return;
+
+  const ip = remoteIp?.trim() || '127.0.0.1';
+  const secret = settings.turnstile_secret_key ?? '';
+
+  if (mode === 'open') {
+    await verifyTurnstileToken(secret, token, ip, fetcher);
+    return;
+  }
+
+  // mode === 'rule'
+  const limit = parseCountLimit(settings, countKey);
+  if (scene === 'login') {
+    if (limit <= 0) {
+      await verifyTurnstileToken(secret, token, ip, fetcher);
+      return;
+    }
+    const existing = await getVerifyRecordCount(db, ip, dbType);
+    if (existing < limit) {
+      await incrementVerifyRecord(db, ip, dbType);
+      return;
+    }
+    await verifyTurnstileToken(secret, token, ip, fetcher);
+    return;
+  }
+
+  // For 'reg' and 'add', limit is checked now; caller increments after action succeeds via recordVerifyAttemptIfRule
+  const current = await getVerifyRecordCount(db, ip, dbType);
+  if (current >= limit) {
+    await verifyTurnstileToken(secret, token, ip, fetcher);
+  }
+}
+
+async function incrementVerifyRecord(db: D1Database, ip: string, type: VerifyScene): Promise<void> {
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      `INSERT INTO verify_records (ip, type, count, updated_at) VALUES (?, ?, 1, ?)
+       ON CONFLICT(ip, type) DO UPDATE SET count = verify_records.count + 1, updated_at = excluded.updated_at`
+    )
+    .bind(ip, type, now)
+    .run();
+}
+
+export async function recordVerifyAttemptIfRule(
+  db: D1Database,
+  scene: 'reg' | 'add',
+  remoteIp: string | undefined
+): Promise<void> {
+  const settings = await getSettingsMap(db);
+  const { modeKey, dbType } = SCENE_KEYS[scene];
+  if (parseMode(settings, modeKey) !== 'rule') return;
+  const ip = remoteIp?.trim() || '127.0.0.1';
+  await incrementVerifyRecord(db, ip, dbType);
+}
+
+export async function clearVerifyRecords(db: D1Database): Promise<void> {
+  await db.prepare(`DELETE FROM verify_records`).run();
+}
+
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+export function enforceRateLimit(key: string, maxRequests: number, windowMs: number): void {
+  const now = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  if (bucket.count >= maxRequests) {
+    throw new HttpError(429, 'RATE_LIMITED', '请求过于频繁，请稍后再试');
+  }
+  bucket.count += 1;
+}
