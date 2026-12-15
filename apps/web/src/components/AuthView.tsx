@@ -111,7 +111,7 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
         onAuthenticated(res.user, res.token);
       } else {
         if (password !== confirmPassword) {
-          setError('两次输入的密码不一致');
+          setError(t('passwordMismatch'));
           setLoading(false);
           return;
         }
@@ -270,7 +270,7 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? '隐藏密码' : '查看密码'}
+                aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition hover:bg-[var(--glass-hover)] hover:text-[var(--ink)] cursor-pointer"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -280,21 +280,23 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
 
           {mode === 'register' && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">确认密码</label>
+              <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">
+                {t('confirmPassword')}
+              </label>
               <div className="flex items-center rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3 transition focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20">
                 <Lock className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="请再次输入密码"
+                  placeholder={t('confirmPasswordPlaceholder')}
                   required
                   className="h-10 w-full bg-transparent px-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
-                  aria-label={showConfirmPassword ? '隐藏密码' : '查看密码'}
+                  aria-label={showConfirmPassword ? t('hidePassword') : t('showPassword')}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition hover:bg-[var(--glass-hover)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
