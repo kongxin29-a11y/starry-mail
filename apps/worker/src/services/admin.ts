@@ -387,9 +387,18 @@ export async function createAdminUser(
     roleId = def?.id ?? null;
   }
 
+  const effective = await resolveUserEffectiveRole(db, input.role || 'member', roleId);
+  const grantsAdmin = input.role === 'admin' || effective.permissions.includes('admin:console');
+  if (grantsAdmin) {
+    const existingAdmin = await db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first<{ id: number }>();
+    if (existingAdmin) {
+      throw new HttpError(400, '系统仅允许存在唯一管理员账号', 'SINGLE_ADMIN_ONLY');
+    }
+  }
+
   const now = new Date().toISOString();
   const passwordHash = await hashPassword(input.password);
-  const userRole = input.role || 'member';
+  const userRole = grantsAdmin ? 'admin' : 'member';
   const displayName = (input.name || localPart).trim();
 
   const insert = await db
@@ -407,15 +416,15 @@ export async function createAdminUser(
     .bind(userId, fullEmail, localPart, chosenDomain, 'Primary', 'active', now)
     .run();
 
-  const effective = await resolveUserEffectiveRole(db, userRole, roleId);
+  const effectiveAfter = await resolveUserEffectiveRole(db, userRole, roleId);
   return {
     id: userId,
     email: fullEmail,
     name: displayName,
     role: userRole,
-    roleId: roleId ?? effective.id,
-    roleGroupName: effective.name,
-    effectiveRole: effective,
+    roleId: roleId ?? effectiveAfter.id,
+    roleGroupName: effectiveAfter.name,
+    effectiveRole: effectiveAfter,
     status: 'active',
     createdAt: now,
     aliasCount: 1,
@@ -441,6 +450,12 @@ export async function setUserStatusOrRole(
       .run();
   }
   if (patch.role) {
+    if (patch.role === 'admin' && targetUserId !== adminUserId) {
+      throw new HttpError(400, '系统仅允许存在唯一管理员账号', 'SINGLE_ADMIN_ONLY');
+    }
+    if (patch.role !== 'admin' && targetUserId === adminUserId) {
+      throw new HttpError(400, '不可移除当前管理员自身的管理身份', 'SELF_DEMOTE_FORBIDDEN');
+    }
     await db.prepare('UPDATE users SET role = ? WHERE id = ?').bind(patch.role, targetUserId).run();
   }
   if (patch.roleId !== undefined) {
@@ -452,6 +467,9 @@ export async function setUserStatusOrRole(
       throw new HttpError(404, '目标身份组不存在', 'ROLE_NOT_FOUND');
     }
     const grantsAdmin = roleRow.permissions_json.includes('admin:console');
+    if (grantsAdmin && targetUserId !== adminUserId) {
+      throw new HttpError(400, '系统仅允许存在唯一管理员账号', 'SINGLE_ADMIN_ONLY');
+    }
     if (adminUserId === targetUserId && !grantsAdmin) {
       throw new HttpError(400, '不可移除当前管理员自身的管理身份组', 'SELF_DEMOTE_FORBIDDEN');
     }
