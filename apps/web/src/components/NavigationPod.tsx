@@ -246,7 +246,7 @@ export function NavigationPod({
       </div>
 
       {/* Bottom Profile Badge + Popover */}
-      <div className="relative border-t border-[var(--hairline-soft)] px-3.5 py-3">
+      <div className="relative border-t border-[var(--hairline-soft)] px-3.5 pt-2 pb-2.5 space-y-2">
         {profileMenuOpen && (
           <>
             <div className="fixed inset-0 z-30" onClick={() => setProfileMenuOpen(false)} />
@@ -290,17 +290,6 @@ export function NavigationPod({
                   </span>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileMenuOpen(false);
-                  onLogout();
-                }}
-                className="w-full rounded-xl bg-[var(--accent)] py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 cursor-pointer"
-              >
-                {t('signOut')}
-              </button>
             </div>
           </>
         )}
@@ -324,6 +313,14 @@ export function NavigationPod({
             </div>
             <div className="truncate text-[10.5px] text-[var(--ink-muted)]">{user.email}</div>
           </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full rounded-xl bg-[var(--accent)] py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 cursor-pointer"
+        >
+          {t('signOut')}
         </button>
       </div>
     </aside>
