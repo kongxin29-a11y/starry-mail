@@ -229,7 +229,7 @@ export function NavigationPod({
         {/* 三排放大版实时日期、农历与秒级时间显示（与侧栏其他组件统一的无背景排版） */}
         <div
           data-testid="sidebar-clock"
-          className="mt-4 border-t border-[var(--hairline-soft)] px-2.5 pt-3.5"
+          className="mt-2 border-t border-[var(--hairline-soft)] px-2.5 pt-2.5 pb-1"
         >
           <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {clockDisplay.gregorianLine}
