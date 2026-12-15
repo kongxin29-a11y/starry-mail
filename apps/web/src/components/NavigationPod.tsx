@@ -37,6 +37,7 @@ interface NavigationPodProps {
   onSelectSection: (section: WorkspaceSection) => void;
   onOpenCompose: () => void;
   onToggleTheme: () => void;
+  onLogout: () => void;
   onCloseMobile?: () => void;
   canSend?: boolean;
 }
@@ -53,11 +54,13 @@ export function NavigationPod({
   onSelectSection,
   onOpenCompose,
   onToggleTheme,
+  onLogout,
   onCloseMobile,
   canSend = true
 }: NavigationPodProps) {
   const { lang, t } = useI18n();
   const [now, setNow] = useState(() => new Date());
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -255,11 +258,67 @@ export function NavigationPod({
         </div>
       </div>
 
-      {/* Bottom Profile Badge */}
-      <div className="border-t border-[var(--hairline-soft)] px-3.5 py-3">
+      {/* Bottom Profile Badge + Popover */}
+      <div className="relative border-t border-[var(--hairline-soft)] px-3.5 py-3">
+        {profileMenuOpen && (
+          <>
+            <div className="fixed inset-0 z-30" onClick={() => setProfileMenuOpen(false)} />
+            <div className="liquid-sheet absolute bottom-full left-3 right-3 z-40 mb-2 rounded-2xl p-4 shadow-2xl space-y-3">
+              <div className="flex flex-col items-center text-center space-y-1.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ink)] text-sm font-bold text-[var(--canvas)]">
+                  {getInitial(user.name || user.email)}
+                </span>
+                <div className="text-sm font-semibold text-[var(--ink)] truncate max-w-full">
+                  {user.name || user.email}
+                </div>
+                <div className="text-[11px] text-[var(--ink-muted)] truncate max-w-full">{user.email}</div>
+                <span className="inline-flex rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--accent)]">
+                  {user.roleGroupName || (user.role === 'admin' ? '超级管理员' : '标准成员')}
+                </span>
+              </div>
+
+              <div className="space-y-1.5 border-t border-[var(--hairline-soft)] pt-2.5 text-[11.5px]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--ink-muted)]">{t('sendLimitModeLabel')}</span>
+                  <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
+                    {user.effectiveRole?.sendMode === 'ban'
+                      ? t('sendModeLimitBan')
+                      : user.effectiveRole?.sendMode === 'internal'
+                        ? t('sendModeLimitInternal')
+                        : user.effectiveRole?.sendMode === 'day'
+                          ? `${user.effectiveRole.sendLimit} / ${t('sendModeLimitDay')}`
+                          : user.effectiveRole?.sendMode === 'count'
+                            ? `${user.effectiveRole.sendLimit}`
+                            : t('unlimited')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--ink-muted)]">{t('maxAliasesLabel')}</span>
+                  <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
+                    {user.effectiveRole?.maxAliases && user.effectiveRole.maxAliases > 0
+                      ? `${user.effectiveRole.maxAliases}`
+                      : t('unlimited')}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  onLogout();
+                }}
+                className="w-full rounded-xl bg-[var(--accent)] py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 cursor-pointer"
+              >
+                {t('signOut')}
+              </button>
+            </div>
+          </>
+        )}
+
         <button
           type="button"
-          onClick={() => onSelectSection('settings-personal')}
+          onClick={() => setProfileMenuOpen((v) => !v)}
           className="flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition hover:bg-[var(--glass-hover)] cursor-pointer"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-xs font-bold text-[var(--canvas)]">

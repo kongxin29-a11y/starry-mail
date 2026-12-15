@@ -824,6 +824,18 @@ export function App() {
               setMobileDrawer(null);
             }}
             onToggleTheme={toggleTheme}
+            onLogout={() => {
+              setSavedToken('');
+              writeCachedJson(USER_CACHE_KEY, null);
+              setUser(null);
+              setSection('mail');
+              setFolder(localStorage.getItem('relaymail.startFolder') === 'otp' ? 'otp' : 'unified');
+              setActiveAliasId(null);
+              setAllOwnerFilter(null);
+              setAllAliasFilter(null);
+              setAuditDirectory([]);
+              setEmails([]);
+            }}
             onCloseMobile={() => setMobileDrawer(null)}
             canSend={canSend}
           />

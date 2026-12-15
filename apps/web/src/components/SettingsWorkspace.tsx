@@ -1003,7 +1003,11 @@ export function SettingsWorkspace({
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--danger-soft)] px-4 font-semibold text-[var(--danger)] cursor-pointer"
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--danger-soft)] font-semibold text-[var(--danger)] transition hover:opacity-90 cursor-pointer ${
+                      isAdmin || !(effectiveRole?.permissions.includes('user:delete') ?? true)
+                        ? 'h-9 w-full text-xs'
+                        : 'h-8 px-4'
+                    }`}
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>{t('signOut')}</span>
