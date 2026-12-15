@@ -132,8 +132,12 @@ export function ensureSchema(db: D1Database): Promise<void> {
   if (existing) return existing;
 
   const initPromise = (async () => {
-    for (const statement of SCHEMA_STATEMENTS) {
-      await db.prepare(statement).run();
+    if (typeof db.batch === 'function') {
+      await db.batch(SCHEMA_STATEMENTS.map((statement) => db.prepare(statement)));
+    } else {
+      for (const statement of SCHEMA_STATEMENTS) {
+        await db.prepare(statement).run();
+      }
     }
     const cols = await db.prepare('PRAGMA table_info(users)').all<{ name: string }>();
     if (!cols.results.some((col) => col.name === 'role_id')) {
