@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowDownUp,
   ArrowLeft,
@@ -176,6 +176,7 @@ export function SettingsWorkspace({
   // 4. 权限控制
   const [roles, setRoles] = useState<RoleGroup[]>([]);
   const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
+  const selectedRoleIdRef = useRef<number | null>(null);
   const [newRoleName, setNewRoleName] = useState('');
   const [roleName, setRoleName] = useState('');
   const [roleDesc, setRoleDesc] = useState('');
@@ -250,6 +251,7 @@ export function SettingsWorkspace({
 
   const syncRoleEditor = useCallback((roleObj: RoleGroup | undefined) => {
     if (!roleObj) return;
+    selectedRoleIdRef.current = roleObj.id;
     setSelectedRoleId(roleObj.id);
     setRoleName(roleObj.name);
     setRoleDesc(roleObj.description);
@@ -278,7 +280,7 @@ export function SettingsWorkspace({
         setAnalytics(analyticsRes.analytics);
 
         const target =
-          rolesRes.roles.find((r) => r.id === selectedRoleId) ||
+          rolesRes.roles.find((r) => r.id === selectedRoleIdRef.current) ||
           rolesRes.roles.find((r) => r.isDefault) ||
           rolesRes.roles[0];
         syncRoleEditor(target);
@@ -291,7 +293,7 @@ export function SettingsWorkspace({
         onNotify(err?.message || t('loadAdminFailed'), true);
       }
     },
-    [isAdmin, userSort, selectedRoleId, createUserRoleId, syncRoleEditor, onNotify, t]
+    [isAdmin, userSort, createUserRoleId, syncRoleEditor, onNotify, t]
   );
 
   useEffect(() => {
