@@ -139,7 +139,7 @@ export async function createRoleGroup(
   if (existing) throw new HttpError(409, '身份组名称已存在', 'ROLE_EXISTS');
 
   const now = new Date().toISOString();
-  const permissions = normalizePermissions(input.permissions);
+  const permissions = normalizePermissions(input.permissions).filter((p) => p !== 'admin:console');
   const availDomains = normalizeStringArray(input.availDomains);
   const banPatterns = normalizeStringArray(input.banPatterns);
   const maxAliases = Math.max(0, Math.round(input.maxAliases ?? 0));
@@ -195,8 +195,15 @@ export async function updateRoleGroup(
   const dup = await db.prepare('SELECT id FROM role_groups WHERE name = ? AND id != ?').bind(name, id).first();
   if (dup) throw new HttpError(409, '身份组名称已存在', 'ROLE_EXISTS');
 
+  const isAdminRoleGroup = existing.is_system === 1 && existing.permissions_json.includes('admin:console');
   const permissions =
-    input.permissions !== undefined ? JSON.stringify(normalizePermissions(input.permissions)) : existing.permissions_json;
+    input.permissions !== undefined
+      ? JSON.stringify(
+          isAdminRoleGroup
+            ? Array.from(new Set([...normalizePermissions(input.permissions), 'admin:console']))
+            : normalizePermissions(input.permissions).filter((p) => p !== 'admin:console')
+        )
+      : existing.permissions_json;
   const maxAliases = input.maxAliases !== undefined ? Math.max(0, Math.round(input.maxAliases)) : existing.max_aliases;
   const sendMode = input.sendMode !== undefined ? input.sendMode : existing.send_mode;
   const sendLimit = input.sendLimit !== undefined ? Math.max(0, Math.round(input.sendLimit)) : existing.send_limit;
@@ -222,8 +229,14 @@ export async function updateRoleGroup(
 }
 
 export async function setDefaultRoleGroup(db: D1Database, id: number): Promise<void> {
-  const existing = await db.prepare('SELECT id FROM role_groups WHERE id = ?').bind(id).first();
+  const existing = await db
+    .prepare('SELECT id, permissions_json FROM role_groups WHERE id = ?')
+    .bind(id)
+    .first<{ id: number; permissions_json: string }>();
   if (!existing) throw new HttpError(404, '身份组不存在', 'ROLE_NOT_FOUND');
+  if (existing.permissions_json.includes('admin:console')) {
+    throw new HttpError(400, '不可将超级管理员设为默认注册身份', 'ADMIN_DEFAULT_FORBIDDEN');
+  }
   await db.prepare('UPDATE role_groups SET is_default = 0').run();
   await db.prepare('UPDATE role_groups SET is_default = 1 WHERE id = ?').bind(id).run();
 }

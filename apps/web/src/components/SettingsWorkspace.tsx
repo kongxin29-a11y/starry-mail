@@ -1742,7 +1742,7 @@ export function SettingsWorkspace({
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        {!currentRole.isDefault && (
+                        {!currentRole.isDefault && !currentRole.permissions.includes('admin:console') && (
                           <button
                             type="button"
                             onClick={async () => {
