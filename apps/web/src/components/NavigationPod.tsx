@@ -38,7 +38,6 @@ interface NavigationPodProps {
   onOpenCompose: () => void;
   onToggleTheme: () => void;
   onLogout: () => void;
-  onCloseMobile?: () => void;
   canSend?: boolean;
 }
 
@@ -55,7 +54,6 @@ export function NavigationPod({
   onOpenCompose,
   onToggleTheme,
   onLogout,
-  onCloseMobile,
   canSend = true
 }: NavigationPodProps) {
   const { lang, t } = useI18n();
@@ -114,17 +112,6 @@ export function NavigationPod({
           >
             {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
-
-          {onCloseMobile && (
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              title={t('closeSidebar')}
-              className="liquid-pill flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] lg:hidden cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
         </div>
       </div>
 
@@ -263,7 +250,7 @@ export function NavigationPod({
         {profileMenuOpen && (
           <>
             <div className="fixed inset-0 z-30" onClick={() => setProfileMenuOpen(false)} />
-            <div className="liquid-sheet absolute bottom-full left-3 right-3 z-40 mb-2 rounded-2xl p-4 shadow-2xl space-y-3">
+            <div className="liquid-sheet absolute bottom-full left-2 right-2 z-40 mb-2 rounded-2xl bg-[var(--glass-strong)] p-4 shadow-2xl backdrop-blur-2xl space-y-3">
               <div className="flex flex-col items-center text-center space-y-1.5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ink)] text-sm font-bold text-[var(--canvas)]">
                   {getInitial(user.name || user.email)}
@@ -278,9 +265,9 @@ export function NavigationPod({
               </div>
 
               <div className="space-y-1.5 border-t border-[var(--hairline-soft)] pt-2.5 text-[11.5px]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[var(--ink-muted)]">{t('sendLimitModeLabel')}</span>
-                  <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[var(--ink-muted)] whitespace-nowrap">{t('sendLimitModeLabel')}</span>
+                  <span className="shrink-0 whitespace-nowrap rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
                     {user.effectiveRole?.sendMode === 'ban'
                       ? t('sendModeLimitBan')
                       : user.effectiveRole?.sendMode === 'internal'
@@ -292,9 +279,11 @@ export function NavigationPod({
                             : t('unlimited')}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[var(--ink-muted)]">{t('maxAliasesLabel')}</span>
-                  <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[var(--ink-muted)] whitespace-nowrap">
+                    {t('maxAliasesLabel').replace(/\s*[（(][^）)]*[）)]\s*$/, '')}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
                     {user.effectiveRole?.maxAliases && user.effectiveRole.maxAliases > 0
                       ? `${user.effectiveRole.maxAliases}`
                       : t('unlimited')}

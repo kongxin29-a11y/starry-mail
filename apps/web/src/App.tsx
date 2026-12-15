@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Copy, Inbox, Layers, Megaphone, PenLine, Settings } from 'lucide-react';
+import { Copy, Megaphone } from 'lucide-react';
 import type {
   AdminDirectoryUser,
   AliasItem,
@@ -151,7 +151,6 @@ export function App() {
   const [selectedThread, setSelectedThread] = useState<EmailRecord[]>([]);
   const [checkedIds, setCheckedIds] = useState<number[]>([]);
 
-  const [mobileDrawer, setMobileDrawer] = useState<'nav' | 'shelf' | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerMode, setComposerMode] = useState<'new' | 'reply' | 'forward' | 'draft'>('new');
   const [composerTarget, setComposerTarget] = useState<EmailRecord | null>(null);
@@ -400,7 +399,7 @@ export function App() {
     setCheckedIds([]);
     setSelectedEmail(null);
     setSelectedThread([]);
-    setMobileDrawer(null);
+
   }
 
   function handleOpenAllEmails(
@@ -425,7 +424,7 @@ export function App() {
     setCheckedIds([]);
     setSelectedEmail(null);
     setSelectedThread([]);
-    setMobileDrawer(null);
+
   }
 
   function handleSelectSection(nextSection: WorkspaceSection) {
@@ -441,7 +440,7 @@ export function App() {
     setSection(nextSection);
     setSelectedEmail(null);
     setSelectedThread([]);
-    setMobileDrawer(null);
+
   }
 
   async function handleSelectEmail(email: EmailRecord) {
@@ -682,14 +681,15 @@ export function App() {
   const renderStagePod = (stageFolder: MailboxFolder) => (
     <StagePod
       folder={stageFolder}
+      onOpenMobilePod={() => {}}
+      onOpenMobileShelf={() => {}}
       activeAlias={activeAlias}
       items={emails}
       loading={feedLoading}
       searchQuery={searchQuery}
       selectedEmailId={selectedEmail?.id || null}
       checkedIds={checkedIds}
-      onOpenMobilePod={() => setMobileDrawer('nav')}
-      onOpenMobileShelf={() => setMobileDrawer('shelf')}
+
       onSearchChange={setSearchQuery}
       onOpenPalette={() => setPaletteOpen(true)}
       onOpenCompose={() => {
@@ -791,21 +791,9 @@ export function App() {
           </div>
         </div>
       )}
-      <div className="relative z-10 mx-auto flex min-h-0 flex-1 w-full max-w-[1720px] gap-3.5 p-3.5 max-lg:gap-0 max-lg:p-2 overflow-hidden">
-        {/* Mobile Scrim */}
-        {mobileDrawer && (
-          <div
-            onClick={() => setMobileDrawer(null)}
-            className="fixed inset-0 z-30 bg-slate-950/25 backdrop-blur-sm lg:hidden"
-          />
-        )}
-
+      <div className="relative z-10 mx-auto flex min-h-0 flex-1 w-full max-w-[1720px] gap-3.5 p-3.5 overflow-hidden">
         {/* Pod 1: Unfolded Navigation Rail (216px) */}
-        <div
-          className={`w-[216px] shrink-0 max-lg:fixed max-lg:inset-y-2 max-lg:left-2 max-lg:z-40 max-lg:w-[min(82vw,268px)] max-lg:transition-transform ${
-            mobileDrawer === 'nav' ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-[114%]'
-          }`}
-        >
+        <div className="w-[216px] shrink-0">
           <NavigationPod
             siteName={config.siteName}
             user={user}
@@ -821,7 +809,6 @@ export function App() {
               setComposerTarget(null);
               setComposerAliasId(null);
               setComposerOpen(true);
-              setMobileDrawer(null);
             }}
             onToggleTheme={toggleTheme}
             onLogout={() => {
@@ -836,18 +823,13 @@ export function App() {
               setAuditDirectory([]);
               setEmails([]);
             }}
-            onCloseMobile={() => setMobileDrawer(null)}
             canSend={canSend}
           />
         </div>
 
-        {/* Pod 2: Alias Identity Shelf (normal mail) OR Mobile Admin Audit Directory drawer (manage-all-emails) */}
-        {(section === 'mail' || (section === 'manage-all-emails' && mobileDrawer === 'shelf')) && (
-          <div
-            className={`w-[288px] shrink-0 max-lg:fixed max-lg:inset-y-2 max-lg:left-2 max-lg:z-40 max-lg:w-[min(88vw,310px)] max-lg:transition-transform ${
-              section === 'manage-all-emails' ? 'lg:hidden' : ''
-            } ${mobileDrawer === 'shelf' ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-[114%]'}`}
-          >
+        {/* Pod 2: Alias Identity Shelf */}
+        {section === 'mail' && (
+          <div className="w-[288px] shrink-0">
             {folder === 'all' ? (
               <AdminMailDirectoryPod
                 directory={auditDirectory}
@@ -871,9 +853,9 @@ export function App() {
                   setAllOwnerFilter(owner);
                   setAllAliasFilter(alias ?? null);
                   setCheckedIds([]);
-                  setMobileDrawer(null);
+              
                 }}
-                onCloseMobile={() => setMobileDrawer(null)}
+
               />
             ) : (
               <IdentityShelfPod
@@ -888,7 +870,7 @@ export function App() {
                   setComposerTarget(null);
                   setComposerAliasId(alias.id);
                   setComposerOpen(true);
-                  setMobileDrawer(null);
+              
                 }}
                 onMintAlias={handleMintAlias}
                 onCopyAddress={(addr) => void handleCopy(addr)}
@@ -896,7 +878,7 @@ export function App() {
                 onToggleAliasPin={(alias) => void handleToggleAliasPin(alias)}
                 onUpdateAliasLabel={(alias, label) => void handleUpdateAliasLabel(alias, label)}
                 onDeleteAlias={(alias) => void handleDeleteAlias(alias)}
-                onCloseMobile={() => setMobileDrawer(null)}
+
                 canMintAlias={canMintAlias}
                 canDeleteAlias={canDeleteAlias}
                 canSend={canSend}
@@ -925,7 +907,8 @@ export function App() {
                 setUserAutoTranslate(next ? 'on' : 'off');
               }}
               onSelectSection={handleSelectSection}
-              onOpenMobilePod={() => setMobileDrawer('nav')}
+              onOpenMobilePod={() => {}}
+
               onToggleTheme={toggleTheme}
               onConfigUpdated={(nextCfg) => {
                 setConfig(nextCfg);
@@ -1088,69 +1071,9 @@ export function App() {
         onCopyText={(val) => void handleCopy(val)}
       />
 
-      {/* Floating iOS-style Mobile Bottom Glass Dock (< lg) */}
-      {!selectedEmail && !composerOpen && !mobileDrawer && (
-        <nav
-          aria-label={t('mobileDockLabel')}
-          className="liquid-sheet fixed bottom-3 left-1/2 z-20 flex max-w-[calc(100vw-20px)] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 shadow-xl lg:hidden"
-        >
-          <button
-            type="button"
-            onClick={() => handleSelectView('unified', null)}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition cursor-pointer ${
-              section === 'mail'
-                ? 'bg-[var(--glass-selected)] font-semibold text-[var(--accent)] shadow-xs'
-                : 'text-[var(--ink-secondary)]'
-            }`}
-          >
-            <Inbox className="h-3.5 w-3.5" />
-            <span>{t('mobileInbox')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSection('mail');
-              setMobileDrawer('shelf');
-            }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>{t('mobileAliases')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setComposerMode('new');
-              setComposerTarget(null);
-              setComposerAliasId(activeAliasId);
-              setComposerOpen(true);
-            }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3 text-xs font-semibold text-white shadow-sm cursor-pointer"
-          >
-            <PenLine className="h-3.5 w-3.5" />
-            <span>{t('mobileCompose')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSelectSection('settings-personal')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition cursor-pointer ${
-              section !== 'mail'
-                ? 'bg-[var(--glass-selected)] font-semibold text-[var(--accent)] shadow-xs'
-                : 'text-[var(--ink-secondary)]'
-            }`}
-          >
-            <Settings className="h-3.5 w-3.5" />
-            <span>{t('mobileSettings')}</span>
-          </button>
-        </nav>
-      )}
-
       {toast && (
         <div
-          className={`liquid-sheet fixed right-5 bottom-20 lg:bottom-5 max-sm:left-4 max-sm:right-4 z-50 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs font-medium shadow-2xl ${
+          className={`liquid-sheet fixed right-5 bottom-5 z-50 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs font-medium shadow-2xl ${
             toast.isError ? 'text-[var(--danger)]' : 'text-[var(--ink)]'
           }`}
         >
