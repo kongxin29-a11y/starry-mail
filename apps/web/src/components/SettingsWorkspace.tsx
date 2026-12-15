@@ -1728,6 +1728,7 @@ export function SettingsWorkspace({
                 {/* Right Role Editor */}
                 {currentRole && (
                   <form
+                    key={currentRole.id}
                     onSubmit={handleSaveRole}
                     className="rounded-[22px] border border-[var(--hairline-soft)] bg-[var(--glass-subtle)] p-5 space-y-4"
                   >
