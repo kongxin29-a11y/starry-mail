@@ -99,10 +99,26 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const cleanLocal = localPart.trim().toLowerCase();
+    if (!cleanLocal) {
+      setError(t('emailAddress'));
+      return;
+    }
+    if (!password) {
+      setError(t('enterPassword'));
+      return;
+    }
+    if (mode === 'register' && !confirmPassword) {
+      setError(t('confirmPasswordPlaceholder'));
+      return;
+    }
+    if (mode === 'register' && config.requireInviteCode && !inviteCode.trim()) {
+      setError(t('enterInviteCode'));
+      return;
+    }
     setError('');
     setLoading(true);
     try {
-      const cleanLocal = localPart.trim().toLowerCase();
       const fullEmail = cleanLocal.includes('@') ? cleanLocal : `${cleanLocal}@${domain}`;
 
       if (mode === 'login') {
@@ -224,7 +240,7 @@ export function AuthView({ config, isDark, onToggleTheme, onRefreshConfig, onAut
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]">{t('emailAddress')}</label>
             <div className="relative flex items-stretch rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] transition focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20">
