@@ -988,19 +988,6 @@ export function SettingsWorkspace({
               <div className="rounded-[22px] border border-[var(--hairline-soft)] bg-[var(--glass-subtle)] p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await api.logoutAllSessions();
-                        onNotify(t('logoutAllNotify'));
-                        onLogout();
-                      }}
-                      className="liquid-pill inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
-                    >
-                      <ShieldAlert className="h-3.5 w-3.5" />
-                      <span>{t('logoutAllDevices')}</span>
-                    </button>
-
                     {!isAdmin && (effectiveRole?.permissions.includes('user:delete') ?? true) && (
                       <button
                         type="button"
