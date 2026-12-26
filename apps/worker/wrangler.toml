@@ -1,0 +1,40 @@
+name = "starry-mail"
+main = "src/index.ts"
+compatibility_date = "2025-06-04"
+keep_vars = true
+
+[observability]
+enabled = true
+
+[dev]
+ip = "0.0.0.0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "starry-mail-db"
+database_id = "your-d1-database-id"
+
+# R2 对象存储绑定（用于高速流式存储与预览邮件附件；Fork 本仓库部署时请改为你自己的桶名，未开通 R2 可注释掉）
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "starry-mail-attachments"
+
+[[durable_objects.bindings]]
+name = "REALTIME_HUB"
+class_name = "RelayRealtimeHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayRealtimeHub"]
+
+[assets]
+binding = "ASSETS"
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/ws"]
+
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+SITE_NAME = "StarryMail"
