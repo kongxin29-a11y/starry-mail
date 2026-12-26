@@ -168,14 +168,12 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
                 <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[var(--glass-border)] bg-[var(--glass-subtle)] p-1">
                   {(
                     [
-                      { id: 'access', label: tr(lang, { zh: '注册与账号', 'zh-TW': '註冊與帳號', en: 'Registration', ja: '登録とアカウント', ko: '가입 및 계정', de: 'Registrierung', fr: 'Inscription', es: 'Registro' }), icon: SlidersHorizontal },
+                      { id: 'access', label: tr(lang, { zh: '基础与注册', 'zh-TW': '基礎與註冊', en: 'General & Reg', ja: '基本と登録', ko: '기본 및 가입', de: 'Basis & Reg.', fr: 'Base & inscr.', es: 'Base y reg.' }), icon: SlidersHorizontal },
                       { id: 'storage', label: tr(lang, { zh: '域名与存储', 'zh-TW': '網域與儲存', en: 'Domains & Storage', ja: 'ドメインと保存', ko: '도메인 및 저장소', de: 'Domains & Speicher', fr: 'Domaines & stockage', es: 'Dominios y almacenamiento' }), icon: Globe },
-                      { id: 'mail', label: tr(lang, { zh: '发信与收信', 'zh-TW': '寄信與收信', en: 'Mail Delivery', ja: '送受信設定', ko: '메일 송수신', de: 'E-Mail-Versand', fr: 'Envoi & réception', es: 'Correo y envío' }), icon: Mail },
-                      { id: 'security', label: tr(lang, { zh: '安全与验证', 'zh-TW': '安全與驗證', en: 'Security & Verify', ja: 'セキュリティ', ko: '보안 및 인증', de: 'Sicherheit', fr: 'Sécurité', es: 'Seguridad' }), icon: ShieldCheck },
+                      { id: 'mail', label: tr(lang, { zh: '邮件与 AI', 'zh-TW': '郵件與 AI', en: 'Mail & AI', ja: 'メールと AI', ko: '메일 및 AI', de: 'Mail & KI', fr: 'Mail & IA', es: 'Correo e IA' }), icon: Mail },
                       { id: 'notify', label: tr(lang, { zh: '推送与转发', 'zh-TW': '推送與轉發', en: 'Notifications', ja: '通知と転送', ko: '알림 및 전달', de: 'Benachrichtigungen', fr: 'Notifications', es: 'Notificaciones' }), icon: Bell },
-                      { id: 'custom', label: tr(lang, { zh: '站点与公告', 'zh-TW': '站點與公告', en: 'Site & Notice', ja: 'サイトとお知らせ', ko: '사이트 및 공지', de: 'Website & Hinweis', fr: 'Site & annonces', es: 'Sitio y avisos' }), icon: Sparkles },
-                      { id: 'audit', label: tr(lang, { zh: '安全日志', 'zh-TW': '安全日誌', en: 'Audit Logs', ja: '監査ログ', ko: '보안 로그', de: 'Sicherheitslog', fr: 'Journal d’audit', es: 'Registros' }), icon: Shield },
-                      { id: 'update', label: tr(lang, { zh: '版本更新', 'zh-TW': '版本更新', en: 'Updates', ja: 'アップデート', ko: '업데이트', de: 'Updates', fr: 'Mises à jour', es: 'Actualizaciones' }), icon: RefreshCw }
+                      { id: 'security', label: tr(lang, { zh: '安全与日志', 'zh-TW': '安全與日誌', en: 'Security & Logs', ja: 'セキュリティとログ', ko: '보안 및 로그', de: 'Sicherheit & Logs', fr: 'Sécurité & journaux', es: 'Seguridad y logs' }), icon: ShieldCheck },
+                      { id: 'custom', label: tr(lang, { zh: '站点与更新', 'zh-TW': '站點與更新', en: 'Site & Updates', ja: 'サイトと更新', ko: '사이트 및 업데이트', de: 'Website & Updates', fr: 'Site & mises à jour', es: 'Sitio y actualizaciones' }), icon: Sparkles }
                     ] as const
                   ).map((cat) => {
                     const IconComp = cat.icon;
@@ -1308,7 +1306,7 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
               )}
 
               {/* 7. 安全日志 */}
-              {sysCategory === 'audit' && (
+              {(sysCategory === 'audit' || sysCategory === 'security') && (
                 <>
                   <div className="mb-4">
                     <SetupCheckPanel />
@@ -1324,7 +1322,7 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
                 </>
               )}
 
-              {sysCategory === 'update' && (
+              {(sysCategory === 'update' || sysCategory === 'custom') && (
                 <UpdateCheckTab onNotify={onNotify} />
               )}
             </form>
