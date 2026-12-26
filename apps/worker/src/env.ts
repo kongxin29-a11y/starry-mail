@@ -11,6 +11,8 @@ export interface Env {
   BREVO_API_KEY?: string;
   RESEND_API_KEY?: string;
   BREVO_WEBHOOK_SECRET?: string;
+  GITHUB_FORK_REPO?: string;
+  GITHUB_TOKEN?: string;
   SKIP_DEMO_SEED?: string;
 }
 

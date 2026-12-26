@@ -486,5 +486,114 @@ export function createAdminRoutes(deps?: AppDeps) {
     });
   });
 
+  const CURRENT_VERSION = 'v1.2.0';
+  const UPSTREAM_REPO = 'kongxin29-a11y/starry-mail';
+
+  app.get('/api/admin/update/check', async (c) => {
+    const canAutoSync = Boolean(c.env.GITHUB_FORK_REPO?.trim() && c.env.GITHUB_TOKEN?.trim());
+    try {
+      const res = await fetch(`https://api.github.com/repos/${UPSTREAM_REPO}/releases/latest`, {
+        headers: {
+          'user-agent': 'StarryMail-Update-Checker',
+          accept: 'application/vnd.github+json'
+        },
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!res.ok) {
+        return c.json({
+          ok: true,
+          currentVersion: CURRENT_VERSION,
+          latestVersion: CURRENT_VERSION,
+          hasUpdate: false,
+          releaseUrl: `https://github.com/${UPSTREAM_REPO}/releases`,
+          releaseNotes: '',
+          publishedAt: null,
+          canAutoSync,
+          checkError: `GitHub API HTTP ${res.status}`
+        });
+      }
+      const data = (await res.json()) as {
+        tag_name?: string;
+        html_url?: string;
+        body?: string;
+        published_at?: string;
+      };
+      const latestVersion = (data.tag_name || CURRENT_VERSION).trim();
+      const norm = (v: string) => v.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+      const curParts = norm(CURRENT_VERSION);
+      const latParts = norm(latestVersion);
+      let hasUpdate = false;
+      for (let i = 0; i < Math.max(curParts.length, latParts.length); i += 1) {
+        const a = curParts[i] || 0;
+        const b = latParts[i] || 0;
+        if (b > a) {
+          hasUpdate = true;
+          break;
+        }
+        if (b < a) break;
+      }
+      return c.json({
+        ok: true,
+        currentVersion: CURRENT_VERSION,
+        latestVersion,
+        hasUpdate,
+        releaseUrl: data.html_url || `https://github.com/${UPSTREAM_REPO}/releases`,
+        releaseNotes: data.body || '',
+        publishedAt: data.published_at || null,
+        canAutoSync
+      });
+    } catch (err) {
+      return c.json({
+        ok: true,
+        currentVersion: CURRENT_VERSION,
+        latestVersion: CURRENT_VERSION,
+        hasUpdate: false,
+        releaseUrl: `https://github.com/${UPSTREAM_REPO}/releases`,
+        releaseNotes: '',
+        publishedAt: null,
+        canAutoSync,
+        checkError: err instanceof Error ? err.message : String(err)
+      });
+    }
+  });
+
+  app.post('/api/admin/update/apply', async (c) => {
+    const forkRepo = c.env.GITHUB_FORK_REPO?.trim();
+    const ghToken = c.env.GITHUB_TOKEN?.trim();
+    if (!forkRepo || !ghToken) {
+      return c.json(
+        {
+          ok: false,
+          message: '未配置 GITHUB_FORK_REPO 或 GITHUB_TOKEN，请前往 GitHub 点击 Sync fork 手动同步'
+        },
+        400
+      );
+    }
+    const res = await fetch(`https://api.github.com/repos/${forkRepo}/merge-upstream`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${ghToken}`,
+        'user-agent': 'StarryMail-Auto-Updater',
+        accept: 'application/vnd.github+json',
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ branch: 'main' }),
+      signal: AbortSignal.timeout(8000)
+    });
+    const data = (await res.json().catch(() => ({}))) as { message?: string; merge_type?: string };
+    if (!res.ok) {
+      return c.json(
+        { ok: false, message: data.message || `GitHub API HTTP ${res.status}` },
+        502
+      );
+    }
+    await logAudit(c, c.get('user'), 'system.update_apply', forkRepo, data.message || '已触发 Fork 同步更新');
+    return c.json({
+      ok: true,
+      mergeType: data.merge_type || 'merged',
+      message: data.message || '已同步最新代码，Cloudflare 正在自动重新构建部署'
+    });
+  });
+
   return app;
 }

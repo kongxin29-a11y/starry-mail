@@ -96,7 +96,7 @@ interface SettingsWorkspaceProps {
   ) => void;
 }
 
-type SysCategory = 'access' | 'storage' | 'mail' | 'security' | 'notify' | 'custom' | 'audit';
+type SysCategory = 'access' | 'storage' | 'mail' | 'security' | 'notify' | 'custom' | 'audit' | 'update';
 
 function GlassToggle({
   checked,

@@ -6,6 +6,7 @@ import { APP_LANGUAGE_OPTIONS, tr, useI18n } from '../../lib/i18n.tsx';
 import { AuditLogsPanel } from '../AuditLogsPanel.tsx';
 import { GlassSelect } from '../GlassSelect.tsx';
 import { SetupCheckPanel } from '../SetupCheckPanel.tsx';
+import { UpdateCheckTab } from './UpdateCheckTab.tsx';
 
 export interface AdminSystemTabProps {
   [key: string]: any;
@@ -159,7 +160,8 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
                       { id: 'security', label: tr(lang, { zh: '安全与验证', 'zh-TW': '安全與驗證', en: 'Security & Verify', ja: 'セキュリティ', ko: '보안 및 인증', de: 'Sicherheit', fr: 'Sécurité', es: 'Seguridad' }), icon: ShieldCheck },
                       { id: 'notify', label: tr(lang, { zh: '推送与转发', 'zh-TW': '推送與轉發', en: 'Notifications', ja: '通知と転送', ko: '알림 및 전달', de: 'Benachrichtigungen', fr: 'Notifications', es: 'Notificaciones' }), icon: Bell },
                       { id: 'custom', label: tr(lang, { zh: '站点与公告', 'zh-TW': '站點與公告', en: 'Site & Notice', ja: 'サイトとお知らせ', ko: '사이트 및 공지', de: 'Website & Hinweis', fr: 'Site & annonces', es: 'Sitio y avisos' }), icon: Sparkles },
-                      { id: 'audit', label: tr(lang, { zh: '安全日志', 'zh-TW': '安全日誌', en: 'Audit Logs', ja: '監査ログ', ko: '보안 로그', de: 'Sicherheitslog', fr: 'Journal d’audit', es: 'Registros' }), icon: Shield }
+                      { id: 'audit', label: tr(lang, { zh: '安全日志', 'zh-TW': '安全日誌', en: 'Audit Logs', ja: '監査ログ', ko: '보안 로그', de: 'Sicherheitslog', fr: 'Journal d’audit', es: 'Registros' }), icon: Shield },
+                      { id: 'update', label: tr(lang, { zh: '版本更新', 'zh-TW': '版本更新', en: 'Updates', ja: 'アップデート', ko: '업데이트', de: 'Updates', fr: 'Mises à jour', es: 'Actualizaciones' }), icon: RefreshCw }
                     ] as const
                   ).map((cat) => {
                     const IconComp = cat.icon;
@@ -1191,6 +1193,10 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
                   fallbackErrorText={t('operationFailed')}
                 />
                 </>
+              )}
+
+              {sysCategory === 'update' && (
+                <UpdateCheckTab onNotify={onNotify} />
               )}
             </form>
     </>

@@ -185,6 +185,24 @@ export const api = {
       method: 'DELETE'
     }),
 
+  checkUpdate: () =>
+    request<{
+      ok: true;
+      currentVersion: string;
+      latestVersion: string;
+      hasUpdate: boolean;
+      releaseUrl: string;
+      releaseNotes: string;
+      publishedAt: string | null;
+      canAutoSync: boolean;
+      checkError?: string;
+    }>('/api/admin/update/check'),
+
+  applyUpdate: () =>
+    request<{ ok: boolean; message?: string; mergeType?: string }>('/api/admin/update/apply', {
+      method: 'POST'
+    }),
+
   forgotPassword: (payload: { email: string; turnstileToken?: string }) =>
     request<{ ok: boolean }>('/api/auth/forgot-password', {
       method: 'POST',
