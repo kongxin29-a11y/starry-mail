@@ -1026,7 +1026,7 @@ export function SettingsWorkspace({
           </button>
 
           {/* Direct 1-Level Switcher */}
-          <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--glass-border)] bg-[var(--glass-subtle)] p-1">
+          <div className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-[var(--glass-border)] bg-[var(--glass-subtle)] p-1">
             {topTabs
               .filter((t) => !t.admin || isAdmin)
               .map((tabItem) => {
@@ -1037,7 +1037,7 @@ export function SettingsWorkspace({
                     key={tabItem.key}
                     type="button"
                     onClick={() => onSelectSection(tabItem.key)}
-                    className={`inline-flex h-7.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] whitespace-nowrap transition cursor-pointer ${
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] whitespace-nowrap transition cursor-pointer ${
                       active
                         ? 'bg-[var(--glass-selected)] font-semibold text-[var(--accent)] shadow-sm'
                         : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)]'
