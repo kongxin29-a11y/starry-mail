@@ -157,7 +157,6 @@ export function NavigationPod({
     { kind: 'section', key: 'manage-users', label: t('userList'), icon: Users },
     { kind: 'section', key: 'manage-permissions', label: t('roleControl'), icon: ShieldCheck },
     { kind: 'section', key: 'manage-regkey', label: t('regKeys'), icon: Ticket },
-    { kind: 'section', key: 'settings-personal', label: t('personalSettings'), icon: Settings },
     { kind: 'section', key: 'manage-system', label: t('systemSettings'), icon: SlidersHorizontal }
   ];
 

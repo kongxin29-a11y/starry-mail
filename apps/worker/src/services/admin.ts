@@ -301,7 +301,7 @@ export async function listUsers(
               (SELECT COUNT(*) FROM emails e WHERE e.user_id = u.id AND e.direction = 'inbound' AND e.is_draft = 0) AS inbound_count,
               (SELECT COUNT(*) FROM emails e WHERE e.user_id = u.id AND e.direction = 'outbound' AND e.is_draft = 0) AS outbound_count
        FROM users u
-       ORDER BY u.id ${order}`
+       ORDER BY CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END ASC, u.id ${order}`
     )
     .all<{
       id: number;
