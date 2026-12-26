@@ -107,13 +107,40 @@ function GlassToggle({
   onChange: (next: boolean) => void;
   ariaLabel: string;
 }) {
+  const { lang } = useI18n();
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        const next = !checked;
+        onChange(next);
+        const label = ariaLabel || '';
+        const msg = next
+          ? tr(lang, {
+              zh: `已开启：${label}`,
+              'zh-TW': `已開啟：${label}`,
+              en: `Enabled: ${label}`,
+              ja: `有効にしました：${label}`,
+              ko: `켜짐: ${label}`,
+              de: `Aktiviert: ${label}`,
+              fr: `Activé : ${label}`,
+              es: `Activado: ${label}`
+            })
+          : tr(lang, {
+              zh: `已关闭：${label}`,
+              'zh-TW': `已關閉：${label}`,
+              en: `Disabled: ${label}`,
+              ja: `無効にしました：${label}`,
+              ko: `꺼짐: ${label}`,
+              de: `Deaktiviert: ${label}`,
+              fr: `Désactivé : ${label}`,
+              es: `Desactivado: ${label}`
+            });
+        window.dispatchEvent(new CustomEvent('starrymail:toast', { detail: { message: msg } }));
+      }}
       className={`relative inline-flex h-[24px] w-[42px] shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 ${
         checked
           ? 'border-[var(--accent)] bg-[var(--accent)]'

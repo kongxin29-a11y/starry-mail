@@ -202,10 +202,24 @@ export function App() {
   const notify = useCallback((message: string, isError = false, otpCode?: string | null) => {
     const id = Date.now();
     setToast({ id, message, isError, otpCode });
+    if (isSoundEnabled()) {
+      playNotificationChime();
+    }
     window.setTimeout(() => {
       setToast((prev) => (prev?.id === id ? null : prev));
     }, 3600);
   }, []);
+
+  useEffect(() => {
+    const onCustomToast = (e: Event) => {
+      const detail = (e as CustomEvent<{ message?: string; isError?: boolean }>).detail;
+      if (detail?.message) {
+        notify(detail.message, Boolean(detail.isError));
+      }
+    };
+    window.addEventListener('starrymail:toast', onCustomToast);
+    return () => window.removeEventListener('starrymail:toast', onCustomToast);
+  }, [notify]);
 
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
