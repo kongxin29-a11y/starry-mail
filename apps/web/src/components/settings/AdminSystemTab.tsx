@@ -1316,11 +1316,11 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
               )}
 
               {sysCategory !== 'audit' && (
-                <div className="sticky bottom-4 z-10 flex justify-end pt-2 pointer-events-none">
+                <div className="flex justify-end pt-2 pb-4">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-white shadow-[0_10px_28px_-6px_rgba(0,122,255,0.45)] hover:bg-[var(--accent-hover)] cursor-pointer"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-white shadow-[0_10px_28px_-6px_rgba(0,122,255,0.45)] hover:bg-[var(--accent-hover)] cursor-pointer"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>{t('saveSettings')}</span>
