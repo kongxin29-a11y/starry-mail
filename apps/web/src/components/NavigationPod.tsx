@@ -216,7 +216,7 @@ export function NavigationPod({
                 key={item.key}
                 type="button"
                 onClick={() => onSelectView(item.key, null)}
-                className={`flex h-[34px] w-full items-center justify-between rounded-xl px-2.5 text-[13px] transition cursor-pointer ${
+                className={`flex h-[37px] w-full items-center justify-between rounded-xl px-2.5 text-[13px] transition cursor-pointer ${
                   active
                     ? 'bg-[var(--glass-selected)] font-semibold text-[var(--ink)] shadow-[0_4px_14px_-4px_rgba(15,23,42,0.10)]'
                     : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--glass-hover)] hover:text-[var(--ink)]'
@@ -281,7 +281,7 @@ export function NavigationPod({
                     onClick={() =>
                       item.kind === 'section' ? onSelectSection(item.key) : onSelectView(item.key, null)
                     }
-                    className={`flex h-[34px] w-full items-center gap-2.5 rounded-xl px-2.5 text-[13px] transition cursor-pointer ${
+                    className={`flex h-[37px] w-full items-center gap-2.5 rounded-xl px-2.5 text-[13px] transition cursor-pointer ${
                       active
                         ? 'bg-[var(--glass-selected)] font-semibold text-[var(--ink)] shadow-[0_4px_14px_-4px_rgba(15,23,42,0.10)]'
                         : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--glass-hover)] hover:text-[var(--ink)]'

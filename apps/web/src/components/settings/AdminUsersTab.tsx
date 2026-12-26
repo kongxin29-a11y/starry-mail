@@ -233,17 +233,21 @@ export function AdminUsersTab({
                     <div key={u.id} className="space-y-2.5 px-5 py-3.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <input
-                            type="checkbox"
-                            disabled={u.id === user.id}
-                            checked={isChecked}
-                            onChange={() =>
-                              setSelectedUserIds((prev) =>
-                                prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
-                              )
-                            }
-                            className="h-4 w-4 shrink-0 accent-[var(--accent)] cursor-pointer disabled:opacity-30"
-                          />
+                          {u.role === 'admin' ? (
+                            <span className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <input
+                              type="checkbox"
+                              disabled={u.id === user.id}
+                              checked={isChecked}
+                              onChange={() =>
+                                setSelectedUserIds((prev) =>
+                                  prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
+                                )
+                              }
+                              className="h-4 w-4 shrink-0 accent-[var(--accent)] cursor-pointer disabled:opacity-30"
+                            />
+                          )}
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-chip)] text-[13px] font-bold text-[var(--ink)]">
                             {getInitial(u.name || u.email)}
                           </span>
