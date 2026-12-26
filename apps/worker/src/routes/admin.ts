@@ -506,33 +506,58 @@ export function createAdminRoutes(deps?: AppDeps) {
   app.get('/api/admin/update/check', async (c) => {
     const canAutoSync = Boolean(c.env.GITHUB_FORK_REPO?.trim() && c.env.GITHUB_TOKEN?.trim());
     try {
+      const ghHeaders: Record<string, string> = {
+        'user-agent': 'StarryMail-Update-Checker',
+        accept: 'application/vnd.github+json'
+      };
+      if (c.env.GITHUB_TOKEN?.trim()) {
+        ghHeaders.authorization = `Bearer ${c.env.GITHUB_TOKEN.trim()}`;
+      }
       const res = await fetch(`https://api.github.com/repos/${UPSTREAM_REPO}/releases/latest`, {
-        headers: {
-          'user-agent': 'StarryMail-Update-Checker',
-          accept: 'application/vnd.github+json'
-        },
+        headers: ghHeaders,
         signal: AbortSignal.timeout(5000)
       });
-      if (!res.ok) {
-        return c.json({
-          ok: true,
-          currentVersion: CURRENT_VERSION,
-          latestVersion: CURRENT_VERSION,
-          hasUpdate: false,
-          releaseUrl: `https://github.com/${UPSTREAM_REPO}/releases`,
-          releaseNotes: '',
-          publishedAt: null,
-          canAutoSync,
-          checkError: `GitHub API HTTP ${res.status}`
+      let latestVersion = CURRENT_VERSION;
+      let releaseUrl = `https://github.com/${UPSTREAM_REPO}/releases`;
+      let releaseNotes = '';
+      let publishedAt: string | null = null;
+      if (res.ok) {
+        const data = (await res.json()) as {
+          tag_name?: string;
+          html_url?: string;
+          body?: string;
+          published_at?: string;
+        };
+        latestVersion = (data.tag_name || CURRENT_VERSION).trim();
+        releaseUrl = data.html_url || releaseUrl;
+        releaseNotes = data.body || '';
+        publishedAt = data.published_at || null;
+      } else {
+        // Fallback: follow releases/latest redirect (no GitHub API rate limit!)
+        const redir = await fetch(`https://github.com/${UPSTREAM_REPO}/releases/latest`, {
+          redirect: 'manual',
+          headers: { 'user-agent': 'StarryMail-Update-Checker' },
+          signal: AbortSignal.timeout(5000)
         });
+        const loc = redir.headers.get('location') || '';
+        const match = loc.match(/\/releases\/tag\/([^/?#]+)/);
+        if (match?.[1]) {
+          latestVersion = decodeURIComponent(match[1]);
+          releaseUrl = `https://github.com/${UPSTREAM_REPO}/releases/tag/${encodeURIComponent(latestVersion)}`;
+        } else {
+          return c.json({
+            ok: true,
+            currentVersion: CURRENT_VERSION,
+            latestVersion: CURRENT_VERSION,
+            hasUpdate: false,
+            releaseUrl,
+            releaseNotes: '',
+            publishedAt: null,
+            canAutoSync,
+            checkError: `GitHub API HTTP ${res.status}`
+          });
+        }
       }
-      const data = (await res.json()) as {
-        tag_name?: string;
-        html_url?: string;
-        body?: string;
-        published_at?: string;
-      };
-      const latestVersion = (data.tag_name || CURRENT_VERSION).trim();
       const norm = (v: string) => v.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
       const curParts = norm(CURRENT_VERSION);
       const latParts = norm(latestVersion);
@@ -551,9 +576,9 @@ export function createAdminRoutes(deps?: AppDeps) {
         currentVersion: CURRENT_VERSION,
         latestVersion,
         hasUpdate,
-        releaseUrl: data.html_url || `https://github.com/${UPSTREAM_REPO}/releases`,
-        releaseNotes: data.body || '',
-        publishedAt: data.published_at || null,
+        releaseUrl,
+        releaseNotes,
+        publishedAt,
         canAutoSync
       });
     } catch (err) {
