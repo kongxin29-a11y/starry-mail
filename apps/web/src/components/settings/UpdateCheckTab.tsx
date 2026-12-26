@@ -85,6 +85,37 @@ export function UpdateCheckTab({ onNotify }: { onNotify: (msg: string, isError?:
 
   return (
     <div className="space-y-4">
+      <div className="rounded-[24px] border border-[var(--hairline-soft)] bg-[var(--glass-subtle)] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-[15px] font-semibold text-[var(--ink)]">
+              {tr(lang, {
+                zh: '关于',
+                'zh-TW': '關於',
+                en: 'About',
+                ja: '概要',
+                ko: '정보',
+                de: 'Über',
+                fr: 'À propos',
+                es: 'Acerca de'
+              })}
+            </h3>
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+              StarryMail · {info?.currentVersion || 'v1.2.0'} · MIT License
+            </p>
+          </div>
+          <a
+            href="https://github.com/kongxin29-a11y/starry-mail"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-input)] px-3.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--glass-hover)]"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+
       <div className="rounded-[24px] border border-[var(--hairline-soft)] bg-[var(--glass-subtle)] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -206,12 +237,6 @@ export function UpdateCheckTab({ onNotify }: { onNotify: (msg: string, isError?:
                       })}
                 </span>
               </div>
-            )}
-
-            {info.releaseNotes && (
-              <pre className="thin-scroll max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--surface-chip)] p-3 text-xs text-[var(--ink-secondary)]">
-                {info.releaseNotes}
-              </pre>
             )}
 
             {!info.canAutoSync && (

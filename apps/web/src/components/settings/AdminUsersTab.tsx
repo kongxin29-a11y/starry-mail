@@ -248,9 +248,17 @@ export function AdminUsersTab({
                               className="h-4 w-4 shrink-0 accent-[var(--accent)] cursor-pointer disabled:opacity-30"
                             />
                           )}
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-chip)] text-[13px] font-bold text-[var(--ink)]">
-                            {getInitial(u.name || u.email)}
-                          </span>
+                          {u.avatarUrl ? (
+                            <img
+                              src={u.avatarUrl}
+                              alt={u.name || u.email}
+                              className="h-9 w-9 shrink-0 rounded-full object-cover border border-[var(--hairline-soft)]"
+                            />
+                          ) : (
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-chip)] text-[13px] font-bold text-[var(--ink)]">
+                              {getInitial(u.name || u.email)}
+                            </span>
+                          )}
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="truncate text-[13.5px] font-semibold text-[var(--ink)]">{u.email}</span>

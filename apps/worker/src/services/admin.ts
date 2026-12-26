@@ -296,7 +296,7 @@ export async function listUsers(
   const order = sort === 'asc' ? 'ASC' : 'DESC';
   const { results } = await db
     .prepare(
-      `SELECT u.id, u.email, u.name, u.role, u.role_id, u.status, u.sent_reset_at, u.created_at,
+      `SELECT u.id, u.email, u.name, u.avatar_url, u.role, u.role_id, u.status, u.sent_reset_at, u.created_at,
               (SELECT COUNT(*) FROM aliases a WHERE a.user_id = u.id) AS alias_count,
               (SELECT COUNT(*) FROM emails e WHERE e.user_id = u.id AND e.direction = 'inbound' AND e.is_draft = 0) AS inbound_count,
               (SELECT COUNT(*) FROM emails e WHERE e.user_id = u.id AND e.direction = 'outbound' AND e.is_draft = 0) AS outbound_count
@@ -307,6 +307,7 @@ export async function listUsers(
       id: number;
       email: string;
       name: string;
+      avatar_url?: string;
       role: 'admin' | 'member';
       role_id: number | null;
       status: 'active' | 'disabled';
@@ -324,6 +325,7 @@ export async function listUsers(
       id: r.id,
       email: r.email,
       name: r.name,
+    avatarUrl: r.avatar_url || '',
       role: r.role,
       roleId: r.role_id ?? effective.id,
       roleGroupName: effective.name,
