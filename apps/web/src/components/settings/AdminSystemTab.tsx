@@ -46,6 +46,18 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
     setBrevoKeysText,
     resendApiKeyInput,
     setResendApiKeyInput,
+    s3Enabled,
+    setS3Enabled,
+    s3Endpoint,
+    setS3Endpoint,
+    s3Region,
+    setS3Region,
+    s3Bucket,
+    setS3Bucket,
+    s3AccessKeyId,
+    setS3AccessKeyId,
+    s3SecretInput,
+    setS3SecretInput,
     brevoDiagnostics,
     setBrevoDiagnostics,
     onNotify,
@@ -429,6 +441,97 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
                         </div>
                       </div>
                     </div>
+                  </div>
+
+                  {/* S3-Compatible Object Storage (Optional) */}
+                  <div className="rounded-[24px] border border-[var(--hairline-soft)] bg-[var(--glass-subtle)] p-5 sm:p-6 space-y-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-[15px] font-semibold text-[var(--ink)]">
+                          {tr(lang, {
+                            zh: 'S3 兼容对象存储（可选）',
+                            'zh-TW': 'S3 相容物件儲存（可選）',
+                            en: 'S3-Compatible Object Storage (Optional)',
+                            ja: 'S3 互換オブジェクトストレージ（任意）',
+                            ko: 'S3 호환 객체 스토리지(선택)',
+                            de: 'S3-kompatibler Objektspeicher (Optional)',
+                            fr: 'Stockage objet compatible S3 (Optionnel)',
+                            es: 'Almacenamiento compatible con S3 (Opcional)'
+                          })}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                          {tr(lang, {
+                            zh: '支持对接 AWS S3、阿里云 OSS、腾讯云 COS、Backblaze B2、MinIO 等第三方存储',
+                            'zh-TW': '支援對接 AWS S3、阿里雲 OSS、騰訊雲 COS、Backblaze B2、MinIO 等第三方儲存',
+                            en: 'Connect AWS S3, Aliyun OSS, Tencent COS, Backblaze B2, MinIO, or any S3-compatible service',
+                            ja: 'AWS S3 / OSS / COS / Backblaze B2 / MinIO などの S3 互換ストレージに対応',
+                            ko: 'AWS S3, OSS, COS, Backblaze B2, MinIO 등 S3 호환 서비스 연동 지원',
+                            de: 'AWS S3, OSS, COS, Backblaze B2, MinIO und weitere S3-Dienste verbinden',
+                            fr: 'Connectez AWS S3, OSS, COS, Backblaze B2, MinIO ou tout service compatible S3',
+                            es: 'Conecta AWS S3, OSS, COS, Backblaze B2, MinIO o cualquier servicio S3'
+                          })}
+                        </p>
+                      </div>
+                      <GlassToggle
+                        checked={s3Enabled}
+                        onChange={setS3Enabled}
+                        ariaLabel={tr(lang, {
+                          zh: 'S3 兼容对象存储',
+                          'zh-TW': 'S3 相容物件儲存',
+                          en: 'S3 Object Storage',
+                          ja: 'S3 ストレージ',
+                          ko: 'S3 스토리지',
+                          de: 'S3-Speicher',
+                          fr: 'Stockage S3',
+                          es: 'Almacenamiento S3'
+                        })}
+                      />
+                    </div>
+                    {s3Enabled && (
+                      <div className="grid gap-3 border-t border-[var(--hairline-soft)] pt-4 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          value={s3Endpoint}
+                          onChange={(e) => setS3Endpoint(e.target.value)}
+                          placeholder="Endpoint (e.g. https://s3.amazonaws.com)"
+                          className="h-10 rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3.5 text-[13px] font-mono text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                        />
+                        <input
+                          type="text"
+                          value={s3Region}
+                          onChange={(e) => setS3Region(e.target.value)}
+                          placeholder="Region (e.g. auto / us-east-1)"
+                          className="h-10 rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3.5 text-[13px] font-mono text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                        />
+                        <input
+                          type="text"
+                          value={s3Bucket}
+                          onChange={(e) => setS3Bucket(e.target.value)}
+                          placeholder="Bucket Name"
+                          className="h-10 rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3.5 text-[13px] font-mono text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                        />
+                        <input
+                          type="text"
+                          value={s3AccessKeyId}
+                          onChange={(e) => setS3AccessKeyId(e.target.value)}
+                          placeholder="Access Key ID"
+                          className="h-10 rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3.5 text-[13px] font-mono text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                        />
+                        <div className="sm:col-span-2 flex items-center gap-2">
+                          <input
+                            type="password"
+                            value={s3SecretInput}
+                            onChange={(e) => setS3SecretInput(e.target.value)}
+                            placeholder={
+                              config.s3HasSecret
+                                ? `Secret Access Key (${config.s3SecretMasked || '•••'}) — leave blank to keep`
+                                : 'Secret Access Key'
+                            }
+                            className="h-10 flex-1 rounded-xl border border-[var(--hairline)] bg-[var(--surface-input)] px-3.5 text-[13px] font-mono text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

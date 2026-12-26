@@ -363,6 +363,12 @@ export function SettingsWorkspace({
   const [domainsText, setDomainsText] = useState(config.domains.join(', '));
   const [brevoKeysText, setBrevoKeysText] = useState('');
   const [resendApiKeyInput, setResendApiKeyInput] = useState('');
+  const [s3Enabled, setS3Enabled] = useState(Boolean(config.s3Enabled));
+  const [s3Endpoint, setS3Endpoint] = useState(config.s3Endpoint || '');
+  const [s3Region, setS3Region] = useState(config.s3Region || 'auto');
+  const [s3Bucket, setS3Bucket] = useState(config.s3Bucket || '');
+  const [s3AccessKeyId, setS3AccessKeyId] = useState(config.s3AccessKeyId || '');
+  const [s3SecretInput, setS3SecretInput] = useState('');
   const [allowRegister, setAllowRegister] = useState(config.allowRegister);
   const [requireInviteCode, setRequireInviteCode] = useState(config.requireInviteCode);
   const [allowMintAlias, setAllowMintAlias] = useState(config.allowMintAlias);
@@ -756,6 +762,12 @@ export function SettingsWorkspace({
         trashRetentionDays: Number(retentionDays) || 30,
         auditLogRetentionDays: Number(auditRetentionDays) || 7,
         ...(resendApiKeyInput.trim() ? { resendApiKey: resendApiKeyInput.trim() } : {}),
+        s3Enabled,
+        s3Endpoint: s3Endpoint.trim(),
+        s3Region: s3Region.trim() || 'auto',
+        s3Bucket: s3Bucket.trim(),
+        s3AccessKeyId: s3AccessKeyId.trim(),
+        ...(s3SecretInput.trim() ? { s3SecretAccessKey: s3SecretInput.trim() } : {}),
         noticeEnabled,
         noticeTitle,
         noticeContent,
@@ -1297,6 +1309,18 @@ export function SettingsWorkspace({
               setBrevoKeysText={setBrevoKeysText}
               resendApiKeyInput={resendApiKeyInput}
               setResendApiKeyInput={setResendApiKeyInput}
+              s3Enabled={s3Enabled}
+              setS3Enabled={setS3Enabled}
+              s3Endpoint={s3Endpoint}
+              setS3Endpoint={setS3Endpoint}
+              s3Region={s3Region}
+              setS3Region={setS3Region}
+              s3Bucket={s3Bucket}
+              setS3Bucket={setS3Bucket}
+              s3AccessKeyId={s3AccessKeyId}
+              setS3AccessKeyId={setS3AccessKeyId}
+              s3SecretInput={s3SecretInput}
+              setS3SecretInput={setS3SecretInput}
               brevoDiagnostics={brevoDiagnostics}
               setBrevoDiagnostics={setBrevoDiagnostics}
               onNotify={onNotify}

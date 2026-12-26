@@ -235,6 +235,13 @@ export interface SystemConfigPublic {
   brevoKeyCount: number;
   hasResendApiKey?: boolean;
   resendKeyMasked?: string;
+  s3Enabled?: boolean;
+  s3Endpoint?: string;
+  s3Region?: string;
+  s3Bucket?: string;
+  s3AccessKeyId?: string;
+  s3HasSecret?: boolean;
+  s3SecretMasked?: string;
   webhookPath: string;
   trashRetentionDays: number;
   auditLogRetentionDays?: number;

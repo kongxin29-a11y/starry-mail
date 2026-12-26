@@ -492,6 +492,12 @@ export const api = {
     domains?: string[];
     brevoApiKeys?: string[];
     resendApiKey?: string;
+    s3Enabled?: boolean;
+    s3Endpoint?: string;
+    s3Region?: string;
+    s3Bucket?: string;
+    s3AccessKeyId?: string;
+    s3SecretAccessKey?: string;
     trashRetentionDays?: number;
     auditLogRetentionDays?: number;
     allowCatchAll?: boolean;

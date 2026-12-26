@@ -39,6 +39,12 @@ export async function updateSystemConfig(
     domains?: string[];
     brevoApiKeys?: string[];
     resendApiKey?: string;
+    s3Enabled?: boolean;
+    s3Endpoint?: string;
+    s3Region?: string;
+    s3Bucket?: string;
+    s3AccessKeyId?: string;
+    s3SecretAccessKey?: string;
     trashRetentionDays?: number;
     auditLogRetentionDays?: number;
     allowCatchAll?: boolean;
@@ -133,6 +139,12 @@ export async function updateSystemConfig(
   if (patch.resendApiKey !== undefined) {
     upsert('resend_api_key', patch.resendApiKey.trim());
   }
+  if (patch.s3Enabled !== undefined) upsert('s3_enabled', patch.s3Enabled ? 'true' : 'false');
+  if (patch.s3Endpoint !== undefined) upsert('s3_endpoint', patch.s3Endpoint.trim());
+  if (patch.s3Region !== undefined) upsert('s3_region', patch.s3Region.trim() || 'auto');
+  if (patch.s3Bucket !== undefined) upsert('s3_bucket', patch.s3Bucket.trim());
+  if (patch.s3AccessKeyId !== undefined) upsert('s3_access_key_id', patch.s3AccessKeyId.trim());
+  if (patch.s3SecretAccessKey !== undefined) upsert('s3_secret_access_key', patch.s3SecretAccessKey.trim());
   if (patch.trashRetentionDays !== undefined) {
     const days = Math.min(365, Math.max(1, Math.round(patch.trashRetentionDays)));
     upsert('trash_retention_days', String(days));
