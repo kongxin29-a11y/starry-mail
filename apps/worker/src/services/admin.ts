@@ -29,6 +29,7 @@ export async function updateSystemConfig(
     allowMintAlias?: boolean;
     reservedPrefixes?: string[];
     otpAutoExtract?: boolean;
+    workersAiOtpEnabled?: boolean;
     autoTranslate?: boolean;
     defaultTheme?: 'light' | 'dark';
     noticeEnabled?: boolean;
@@ -93,6 +94,9 @@ export async function updateSystemConfig(
   }
   if (patch.otpAutoExtract !== undefined) {
     upsert('otp_auto_extract', patch.otpAutoExtract ? 'true' : 'false');
+  }
+  if (patch.workersAiOtpEnabled !== undefined) {
+    upsert('workers_ai_otp_enabled', patch.workersAiOtpEnabled ? 'true' : 'false');
   }
   if (patch.autoTranslate !== undefined) {
     upsert('auto_translate', patch.autoTranslate ? 'true' : 'false');

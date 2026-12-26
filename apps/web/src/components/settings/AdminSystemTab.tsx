@@ -69,6 +69,8 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
     setGlobalBanSendersText,
     otpAutoExtract,
     setOtpAutoExtract,
+    workersAiOtpEnabled,
+    setWorkersAiOtpEnabled,
     autoTranslate,
     setAutoTranslate,
     registerVerify,
@@ -753,6 +755,30 @@ export function AdminSystemTab(props: AdminSystemTabProps) {
                         desc={t('otpExtractDesc')}
                         checked={otpAutoExtract}
                         onChange={setOtpAutoExtract}
+                      />
+                      <SettingSwitchRow
+                        title={tr(lang, {
+                          zh: 'Workers AI 验证码识别（兜底）',
+                          'zh-TW': 'Workers AI 驗證碼識別（備援）',
+                          en: 'Workers AI OTP Fallback',
+                          ja: 'Workers AI 認証コード抽出（予備）',
+                          ko: 'Workers AI 인증 코드 추출(보조)',
+                          de: 'Workers AI OTP-Fallback',
+                          fr: 'Extraction OTP Workers AI (secours)',
+                          es: 'Extracción OTP con Workers AI (respaldo)'
+                        })}
+                        desc={tr(lang, {
+                          zh: '常规规则未提取到验证码时，调用 Cloudflare Workers AI（需绑定 AI）智能识别',
+                          'zh-TW': '常規規則未提取到驗證碼時，呼叫 Cloudflare Workers AI（需綁定 AI）智慧識別',
+                          en: 'When regex extraction finds no OTP, fall back to Cloudflare Workers AI (requires AI binding)',
+                          ja: '通常ルールで抽出できない場合、Cloudflare Workers AI（AI バインディング必須）を使用します',
+                          ko: '일반 규칙으로 찾지 못할 때 Cloudflare Workers AI(AI 바인딩 필요)로 추출합니다',
+                          de: 'Nutzt Cloudflare Workers AI als Fallback, wenn Regex keinen Code findet',
+                          fr: 'Utilise Cloudflare Workers AI en secours si le regex ne trouve aucun code',
+                          es: 'Usa Cloudflare Workers AI como respaldo si regex no encuentra el código'
+                        })}
+                        checked={workersAiOtpEnabled}
+                        onChange={setWorkersAiOtpEnabled}
                       />
                       <SettingSwitchRow
                         title={t('sysAutoTranslateTitle')}

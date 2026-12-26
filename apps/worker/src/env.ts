@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database;
   R2?: R2Bucket;
+  AI?: { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
   REALTIME_HUB?: DurableObjectNamespace;
   ASSETS?: Fetcher;
   SITE_NAME?: string;

@@ -482,6 +482,7 @@ export const api = {
     allowMintAlias?: boolean;
     reservedPrefixes?: string[];
     otpAutoExtract?: boolean;
+    workersAiOtpEnabled?: boolean;
     autoTranslate?: boolean;
     defaultTheme?: 'light' | 'dark';
     noticeEnabled?: boolean;

@@ -728,7 +728,29 @@ export async function ingestInboundEmail(
   const safeHtml = sanitizeHtmlBasic(input.htmlBody || '');
   const textBody = input.textBody || '';
   const subject = (input.subject || '').trim() || '(无主题)';
-  const otpCode = settings.otp_auto_extract === 'false' ? null : extractOtpCode(subject, textBody, safeHtml);
+  let otpCode = settings.otp_auto_extract === 'false' ? null : extractOtpCode(subject, textBody, safeHtml);
+  if (!otpCode && settings.otp_auto_extract !== 'false' && settings.workers_ai_otp_enabled === 'true' && env.AI) {
+    try {
+      const sample = `${subject}\n${(textBody || '').slice(0, 800)}`.trim();
+      const aiRes = (await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Extract only the one-time verification code (OTP) from the email. Return ONLY the code (4-10 letters/digits), or NONE if there is no verification code.'
+          },
+          { role: 'user', content: sample }
+        ],
+        max_tokens: 16
+      })) as { response?: string } | null;
+      const rawCode = (aiRes?.response || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (rawCode && rawCode !== 'NONE' && /^[A-Z0-9]{4,10}$/.test(rawCode) && /\d/.test(rawCode)) {
+        otpCode = rawCode;
+      }
+    } catch {
+      // Graceful fallback if Workers AI fails or hits quota
+    }
+  }
   const snippet = buildSnippet(textBody, safeHtml);
   const threadKey = normalizeThreadKey(subject);
   const messageId = (input.messageId || '').trim() || `<in-${crypto.randomUUID()}@relaymail.local>`;

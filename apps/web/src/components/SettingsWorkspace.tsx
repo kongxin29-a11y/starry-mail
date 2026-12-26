@@ -341,6 +341,7 @@ export function SettingsWorkspace({
   const [allowMintAlias, setAllowMintAlias] = useState(config.allowMintAlias);
   const [reservedPrefixesText, setReservedPrefixesText] = useState(config.reservedPrefixes.join(', '));
   const [otpAutoExtract, setOtpAutoExtract] = useState(config.otpAutoExtract);
+  const [workersAiOtpEnabled, setWorkersAiOtpEnabled] = useState(Boolean(config.workersAiOtpEnabled));
   const [autoTranslate, setAutoTranslate] = useState(config.autoTranslate);
   const [defaultTheme, setDefaultTheme] = useState<'light' | 'dark'>(config.defaultTheme);
   const [retentionDays, setRetentionDays] = useState(config.trashRetentionDays);
@@ -502,6 +503,7 @@ export function SettingsWorkspace({
     setAllowMintAlias(config.allowMintAlias);
     setReservedPrefixesText(config.reservedPrefixes.join(', '));
     setOtpAutoExtract(config.otpAutoExtract);
+    setWorkersAiOtpEnabled(Boolean(config.workersAiOtpEnabled));
     setAutoTranslate(config.autoTranslate);
     setDefaultTheme(config.defaultTheme);
     setRetentionDays(config.trashRetentionDays);
@@ -721,6 +723,7 @@ export function SettingsWorkspace({
         allowMintAlias,
         reservedPrefixes,
         otpAutoExtract,
+        workersAiOtpEnabled,
         autoTranslate,
         defaultTheme,
         trashRetentionDays: Number(retentionDays) || 30,
@@ -1303,6 +1306,8 @@ export function SettingsWorkspace({
               setGlobalBanSendersText={setGlobalBanSendersText}
               otpAutoExtract={otpAutoExtract}
               setOtpAutoExtract={setOtpAutoExtract}
+              workersAiOtpEnabled={workersAiOtpEnabled}
+              setWorkersAiOtpEnabled={setWorkersAiOtpEnabled}
               autoTranslate={autoTranslate}
               setAutoTranslate={setAutoTranslate}
               registerVerify={registerVerify}

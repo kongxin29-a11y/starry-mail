@@ -110,6 +110,7 @@ export async function getPublicConfig(
     receiveEnabled: map.receive_enabled !== 'false',
     sendEnabled: map.send_enabled !== 'false',
     otpAutoExtract: map.otp_auto_extract !== 'false',
+    workersAiOtpEnabled: map.workers_ai_otp_enabled === 'true',
     autoTranslate: map.auto_translate !== 'false',
     defaultTheme: map.default_theme === 'dark' ? 'dark' : 'light',
     noticeEnabled: map.notice_enabled === 'true',

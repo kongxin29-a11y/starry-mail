@@ -222,6 +222,7 @@ export interface SystemConfigPublic {
   receiveEnabled: boolean;
   sendEnabled: boolean;
   otpAutoExtract: boolean;
+  workersAiOtpEnabled?: boolean;
   autoTranslate: boolean;
   defaultTheme: 'light' | 'dark';
   noticeEnabled: boolean;
