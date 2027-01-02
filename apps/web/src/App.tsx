@@ -34,19 +34,19 @@ import { StagePod } from './components/StagePod.tsx';
 import { clearAttachmentPreviewCache } from './lib/attachment-cache.ts';
 import { clearAvatarWinnerCache } from './components/SenderAvatar.tsx';
 
-const ReadingModalSheet = lazy(() =>
-  import('./components/ReadingModalSheet.tsx').then((m) => ({ default: m.ReadingModalSheet }))
-);
-const ComposerModal = lazy(() =>
-  import('./components/ComposerModal.tsx').then((m) => ({ default: m.ComposerModal }))
-);
-const CommandPalette = lazy(() =>
-  import('./components/CommandPalette.tsx').then((m) => ({ default: m.CommandPalette }))
-);
+const loadReadingModalSheet = () =>
+  import('./components/ReadingModalSheet.tsx').then((m) => ({ default: m.ReadingModalSheet }));
+const loadComposerModal = () =>
+  import('./components/ComposerModal.tsx').then((m) => ({ default: m.ComposerModal }));
+const loadCommandPalette = () =>
+  import('./components/CommandPalette.tsx').then((m) => ({ default: m.CommandPalette }));
+const loadSettingsWorkspace = () =>
+  import('./components/SettingsWorkspace.tsx').then((m) => ({ default: m.SettingsWorkspace }));
 
-const SettingsWorkspace = lazy(() =>
-  import('./components/SettingsWorkspace.tsx').then((m) => ({ default: m.SettingsWorkspace }))
-);
+const ReadingModalSheet = lazy(loadReadingModalSheet);
+const ComposerModal = lazy(loadComposerModal);
+const CommandPalette = lazy(loadCommandPalette);
+const SettingsWorkspace = lazy(loadSettingsWorkspace);
 
 interface ToastBanner {
   id: number;
@@ -79,9 +79,17 @@ export function App() {
   );
   const [section, setSection] = useState<WorkspaceSection>('mail');
   const [hasOpenedSettings, setHasOpenedSettings] = useState(false);
+  const currentUserId = user?.id ?? null;
   useEffect(() => {
-    if (section !== 'mail') setHasOpenedSettings(true);
-  }, [section]);
+    if (currentUserId === null) return;
+    const timer = window.setTimeout(() => {
+      void loadComposerModal();
+      void loadReadingModalSheet();
+      void loadCommandPalette();
+      void loadSettingsWorkspace();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [currentUserId]);
   const [folder, setFolder] = useState<MailboxFolder>(() =>
     localStorage.getItem('relaymail.startFolder') === 'otp' ? 'otp' : 'unified'
   );
@@ -747,6 +755,7 @@ export function App() {
     setEmails([]);
     setEmailsTotal(0);
     setLoadingMore(false);
+    setHasOpenedSettings(true);
     setSection('manage-all-emails');
     setFolder('all');
     setActiveAliasId(null);
@@ -771,6 +780,9 @@ export function App() {
     if (nextSection === 'manage-all-emails') {
       handleOpenAllEmails(null);
       return;
+    }
+    if (nextSection !== 'mail') {
+      setHasOpenedSettings(true);
     }
     if (nextSection === 'mail' && folder === 'all') {
       setFolder('unified');
