@@ -469,9 +469,6 @@ export function ComposerModal({
                 ? t('forwardEmailTitle')
                 : t('composeNewTitle')}
             </span>
-            <span className="hidden sm:inline rounded bg-[var(--surface-chip)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
-              Brevo Transactional Engine
-            </span>
           </div>
           <button
             type="button"
@@ -542,7 +539,10 @@ export function ComposerModal({
                 options={aliases.map((alias) => ({
                   value: String(alias.id),
                   label: alias.address,
-                  badge: alias.label || (alias.isPrimary ? 'Primary' : undefined),
+                  badge:
+                    alias.label && !(alias.isPrimary && alias.label.trim().toLowerCase() === 'primary')
+                      ? alias.label
+                      : undefined,
                   dotColor: alias.status === 'muted' ? 'amber' : 'emerald',
                   description: alias.status === 'muted' ? t('mutedCanSendDesc') : undefined
                 }))}

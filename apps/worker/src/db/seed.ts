@@ -205,7 +205,7 @@ async function runSeed(env: Env): Promise<void> {
     await env.DB.prepare(
       'INSERT OR IGNORE INTO aliases (user_id, address, local_part, domain, label, status, is_primary, pinned_order, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, 100, ?)'
     )
-      .bind(adminUserId, normalizedAdmin, localPart, effectiveDomain, 'Primary', 'active', now)
+      .bind(adminUserId, normalizedAdmin, localPart, effectiveDomain, '', 'active', now)
       .run();
   }
 

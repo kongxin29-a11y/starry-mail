@@ -278,7 +278,7 @@ export async function registerUser(
     await env.DB.prepare(
       'INSERT INTO aliases (user_id, address, local_part, domain, label, status, is_primary, pinned_order, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, 100, ?)'
     )
-      .bind(userId, fullEmail, localPart, domain, 'Primary', 'active', now)
+      .bind(userId, fullEmail, localPart, domain, '', 'active', now)
       .run();
   } catch (err: unknown) {
     if (userId > 0) {
