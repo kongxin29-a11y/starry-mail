@@ -1,0 +1,24 @@
+{
+  "name": "starry-mail",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "dev:worker": "pnpm --filter @starry-mail/worker dev",
+    "dev:web": "pnpm --filter @starry-mail/web dev",
+    "build": "pnpm --filter @starry-mail/web build",
+    "test": "pnpm --filter @starry-mail/worker test",
+    "test:e2e": "playwright test",
+    "typecheck": "pnpm -r typecheck && pnpm --filter @starry-mail/worker exec tsc -p ../../packages/shared/tsconfig.json --noEmit",
+    "lint": "eslint apps packages e2e playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.77.0"
+  }
+}

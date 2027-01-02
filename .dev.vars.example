@@ -1,0 +1,24 @@
+# Copy this file to apps/worker/.dev.vars for local development with `pnpm dev:worker`
+
+DOMAINS=example.com
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-me-strong-password
+JWT_SECRET=replace-with-a-long-random-secret-string
+SITE_NAME=StarryMail
+
+# Optional: Dedicated AES-256-GCM master key (KEK) for encrypting D1 secrets & TOTP seeds.
+# Falls back to JWT_SECRET when unset. Use SETTINGS_KEK_PREVIOUS during key rotation.
+# SETTINGS_KEK=replace-with-a-separate-long-random-kek
+# SETTINGS_KEK_PREVIOUS=old-kek-value-during-rotation
+
+# Optional: Brevo transactional email API key
+# BREVO_API_KEY=xkeysib-...
+
+# Optional: Resend API key (automatic fallback when Brevo is unconfigured or fails)
+# RESEND_API_KEY=re_...
+
+# Required only if using Brevo webhook callbacks (/api/webhooks/brevo)
+# BREVO_WEBHOOK_SECRET=replace-with-webhook-secret
+
+# Required only if using Resend webhook callbacks (/api/webhooks/resend, Svix signature)
+# RESEND_WEBHOOK_SECRET=whsec_...
