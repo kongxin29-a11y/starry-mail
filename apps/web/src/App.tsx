@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Copy, Megaphone, WifiOff } from 'lucide-react';
 import {
   generateRandomPrefix,
@@ -33,20 +33,10 @@ import { AdminMailDirectoryPod } from './components/AdminMailDirectoryPod.tsx';
 import { StagePod } from './components/StagePod.tsx';
 import { clearAttachmentPreviewCache } from './lib/attachment-cache.ts';
 import { clearAvatarWinnerCache } from './components/SenderAvatar.tsx';
-
-const loadReadingModalSheet = () =>
-  import('./components/ReadingModalSheet.tsx').then((m) => ({ default: m.ReadingModalSheet }));
-const loadComposerModal = () =>
-  import('./components/ComposerModal.tsx').then((m) => ({ default: m.ComposerModal }));
-const loadCommandPalette = () =>
-  import('./components/CommandPalette.tsx').then((m) => ({ default: m.CommandPalette }));
-const loadSettingsWorkspace = () =>
-  import('./components/SettingsWorkspace.tsx').then((m) => ({ default: m.SettingsWorkspace }));
-
-const ReadingModalSheet = lazy(loadReadingModalSheet);
-const ComposerModal = lazy(loadComposerModal);
-const CommandPalette = lazy(loadCommandPalette);
-const SettingsWorkspace = lazy(loadSettingsWorkspace);
+import { ReadingModalSheet } from './components/ReadingModalSheet.tsx';
+import { ComposerModal } from './components/ComposerModal.tsx';
+import { CommandPalette } from './components/CommandPalette.tsx';
+import { SettingsWorkspace } from './components/SettingsWorkspace.tsx';
 
 interface ToastBanner {
   id: number;
@@ -79,17 +69,6 @@ export function App() {
   );
   const [section, setSection] = useState<WorkspaceSection>('mail');
   const [hasOpenedSettings, setHasOpenedSettings] = useState(false);
-  const currentUserId = user?.id ?? null;
-  useEffect(() => {
-    if (currentUserId === null) return;
-    const timer = window.setTimeout(() => {
-      void loadComposerModal();
-      void loadReadingModalSheet();
-      void loadCommandPalette();
-      void loadSettingsWorkspace();
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [currentUserId]);
   const [folder, setFolder] = useState<MailboxFolder>(() =>
     localStorage.getItem('relaymail.startFolder') === 'otp' ? 'otp' : 'unified'
   );
@@ -1626,8 +1605,7 @@ export function App() {
           </div>
           <div className={section !== 'mail' ? 'h-full' : 'hidden'}>
             {hasOpenedSettings && (
-              <Suspense fallback={null}>
-                <SettingsWorkspace
+              <SettingsWorkspace
               section={section === 'mail' ? 'settings-personal' : section}
               user={user}
               config={config}
@@ -1648,7 +1626,7 @@ export function App() {
                 setUser(nextUser);
                 writeCachedJson(USER_CACHE_KEY, nextUser);
               }}
-              onNotify={(msg, isErr) => notify(msg, isErr)}
+              onNotify={notify}
               onCopyText={(val, label) => void handleCopy(val, label)}
               onInboundSimulated={() => {
                 void loadAliases();
@@ -1703,12 +1681,10 @@ export function App() {
               }
               onLogout={handleLogout}
             />
-              </Suspense>
             )}
           </div>
 
           {selectedEmail && (section === 'mail' || section === 'manage-all-emails') && (
-            <Suspense fallback={null}>
             <ReadingModalSheet
               userId={user.id}
               email={selectedEmail}
@@ -1742,19 +1718,17 @@ export function App() {
                   prev.map((item) => (item.id === emailId ? { ...item, translation } : item))
                 );
               }}
-              onNotify={(msg, isErr) => notify(msg, isErr)}
+              onNotify={notify}
               canSend={canSend}
               canTrash={canTrash}
               canPermanentDelete={canPermanentDelete}
               canTranslate={canTranslate}
             />
-            </Suspense>
           )}
         </div>
 
       {/* Overlays */}
       {composerOpen && (
-      <Suspense fallback={null}>
       <ComposerModal
         open={composerOpen}
         aliases={aliases}
@@ -1849,11 +1823,9 @@ export function App() {
           notify(t('savedDraftNotify'));
         }}
       />
-      </Suspense>
       )}
 
       {paletteOpen && (
-        <Suspense fallback={null}>
         <CommandPalette
           open={paletteOpen}
           isDark={isDark}
@@ -1888,7 +1860,6 @@ export function App() {
           onToggleTheme={toggleTheme}
           onCopyText={(val) => void handleCopy(val)}
         />
-        </Suspense>
       )}
 
       {toast && (
