@@ -1,0 +1,16 @@
+# Copy this file to apps/worker/.dev.vars for local development with `pnpm dev:worker`
+
+DOMAINS=example.com
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-me-strong-password
+JWT_SECRET=replace-with-a-long-random-secret-string
+SITE_NAME=StarryMail
+
+# Optional: Brevo transactional email API key
+# BREVO_API_KEY=xkeysib-...
+
+# Optional: Resend API key (automatic fallback when Brevo is unconfigured or fails)
+# RESEND_API_KEY=re_...
+
+# Required only if using Brevo webhook callbacks (/api/webhooks/brevo)
+# BREVO_WEBHOOK_SECRET=replace-with-webhook-secret
